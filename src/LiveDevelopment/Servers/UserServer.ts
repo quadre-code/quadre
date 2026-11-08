@@ -22,39 +22,34 @@
  *
  */
 
-define(function (require, exports, module) {
-    "use strict";
+import { BaseServer, type ServerConfig } from "LiveDevelopment/Servers/BaseServer";
+import * as LiveDevelopmentUtils from "LiveDevelopment/LiveDevelopmentUtils";
 
-    var BaseServer             = require("LiveDevelopment/Servers/BaseServer").BaseServer,
-        LiveDevelopmentUtils   = require("LiveDevelopment/LiveDevelopmentUtils");
-
-    /**
-     * Live preview server for user specified server as defined with Live Preview Base Url
-     * Project setting. In a clean installation of Brackets, this is the highest priority
-     * server provider, if defined.
-     *
-     * Configuration parameters for this server:
-     * - baseUrl      - Optional base URL (populated by the current project)
-     * - pathResolver - Function to covert absolute native paths to project relative paths
-     * - root         - Native path to the project root (and base URL)
-     *
-     * @constructor
-     * @param {!{baseUrl: string, root: string, pathResolver: function(string)}} config
-     * @extends {BaseServer}
-     */
-    function UserServer(config) {
-        BaseServer.call(this, config);
+/**
+ * Live preview server for user specified server as defined with Live Preview Base Url
+ * Project setting. In a clean installation of Brackets, this is the highest priority
+ * server provider, if defined.
+ *
+ * Configuration parameters for this server:
+ * - baseUrl      - Optional base URL (populated by the current project)
+ * - pathResolver - Function to covert absolute native paths to project relative paths
+ * - root         - Native path to the project root (and base URL)
+ *
+ * @constructor
+ * @param {!{baseUrl: string, root: string, pathResolver: function(string)}} config
+ * @extends {BaseServer}
+ */
+export class UserServer extends BaseServer {
+    constructor(config: ServerConfig) {
+        super(config);
     }
-
-    UserServer.prototype = Object.create(BaseServer.prototype);
-    UserServer.prototype.constructor = UserServer;
 
     /**
      * Determines whether we can serve local file.
      * @param {string} localPath A local path to file being served.
      * @return {boolean} true for yes, otherwise false.
      */
-    UserServer.prototype.canServe = function (localPath) {
+    override canServe(localPath: string): boolean {
         // UserServer can only function when the project specifies a base URL
         if (!this._baseUrl) {
             return false;
@@ -68,7 +63,5 @@ define(function (require, exports, module) {
 
         return LiveDevelopmentUtils.isStaticHtmlFileExt(localPath) ||
             LiveDevelopmentUtils.isServerHtmlFileExt(localPath);
-    };
-
-    exports.UserServer = UserServer;
-});
+    }
+}
