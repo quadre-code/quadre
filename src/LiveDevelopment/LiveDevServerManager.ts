@@ -40,92 +40,88 @@
  * A Live Development server must implement the BaseServer API. See
  * LiveDevelopment/Servers/BaseServer base class.
  */
-define(function (require, exports, module) {
-    "use strict";
 
-    var _serverProviders   = [];
+import type { BaseServer } from "LiveDevelopment/Servers/BaseServer"
 
-    /**
-     * @private
-     * Comparator to sort providers based on their priority
-     * @param {number} a
-     * @param {number} b
-     */
-    function _providerSort(a, b) {
-        return b.priority - a.priority;
-    }
+interface Provider {
+    priority: number;
+    create(): BaseServer
+}
 
-    /**
-     * Determines which provider can serve a file with a local path.
-     *
-     * @param {string} localPath A local path to file being served.
-     * @return {?BaseServer} A server no null if no servers can serve the file
-     */
-    function getServer(localPath) {
-        var provider, server, i;
+const _serverProviders: Array<Provider> = [];
 
-        for (i = 0; i < _serverProviders.length; i++) {
-            provider = _serverProviders[i];
-            server = provider.create();
+/**
+ * @private
+ * Comparator to sort providers based on their priority
+ * @param {number} a
+ * @param {number} b
+ */
+function _providerSort(a: Provider, b: Provider): number {
+    return b.priority - a.priority;
+}
 
-            if (server.canServe(localPath)) {
-                return server;
-            }
-        }
+/**
+ * Determines which provider can serve a file with a local path.
+ *
+ * @param {string} localPath A local path to file being served.
+ * @return {?BaseServer} A server no null if no servers can serve the file
+ */
+export function getServer(localPath: string): BaseServer | null {
+    for (let i = 0; i < _serverProviders.length; i++) {
+        const provider = _serverProviders[i];
+        const server = provider.create();
 
-        return null;
-    }
-
-    /**
-     * The method by which a server registers itself. It returns an
-     * object handler that can be used to remove that server from the list.
-     *
-     * @param {BaseServer|{create: function():BaseServer}} provider
-     *  The provider to be registered, described below.
-     * @param {number} priority
-     *  A non-negative number used to break ties among providers for a
-     *  particular url. Providers that register with a higher priority will
-     *  have the opportunity to provide a given url before those with a
-     *  lower priority. The higher the number, the higher the priority.
-     * @return {{object}}
-     */
-    function registerServer(provider, priority) {
-        if (!provider.create) {
-            console.error("Incompatible live development server provider");
-            return;
-        }
-
-        var providerObj = {};
-
-        providerObj.create = provider.create;
-        providerObj.priority = priority || 0;
-
-        _serverProviders.push(providerObj);
-        _serverProviders.sort(_providerSort);
-
-        return providerObj;
-    }
-
-    /**
-     * Remove a server from the list of the registered providers.
-     *
-     * @param {{object}} provider The provider to be removed.
-     */
-    function removeServer(provider) {
-        var i;
-        for (i = 0; i < _serverProviders.length; i++) {
-            if (provider === _serverProviders[i]) {
-                _serverProviders.splice(i, 1);
-            }
+        if (server.canServe(localPath)) {
+            return server;
         }
     }
 
-    // Backwards compatibility
-    exports.getProvider         = getServer;
-    exports.registerProvider    = registerServer;
+    return null;
+}
 
-    // Define public API
-    exports.getServer           = getServer;
-    exports.registerServer      = registerServer;
-    exports.removeServer        = removeServer;
-});
+/**
+ * The method by which a server registers itself. It returns an
+ * object handler that can be used to remove that server from the list.
+ *
+ * @param {BaseServer|{create: function():BaseServer}} provider
+ *  The provider to be registered, described below.
+ * @param {number} priority
+ *  A non-negative number used to break ties among providers for a
+ *  particular url. Providers that register with a higher priority will
+ *  have the opportunity to provide a given url before those with a
+ *  lower priority. The higher the number, the higher the priority.
+ * @return {{object}}
+ */
+export function registerServer(provider: { create: () => BaseServer }, priority: number): Provider | undefined {
+    if (!provider.create) {
+        console.error("Incompatible live development server provider");
+        return;
+    }
+
+    const providerObj: Provider = {
+        create: provider.create,
+        priority: priority || 0,
+    };
+
+    _serverProviders.push(providerObj);
+    _serverProviders.sort(_providerSort);
+
+    return providerObj;
+}
+
+/**
+ * Remove a server from the list of the registered providers.
+ *
+ * @param {{object}} provider The provider to be removed.
+ */
+export function removeServer(provider): void {
+    for (let i = 0; i < _serverProviders.length; i++) {
+        if (provider === _serverProviders[i]) {
+            _serverProviders.splice(i, 1);
+        }
+    }
+}
+
+// Backwards compatibility
+export const getProvider         = getServer;
+export const registerProvider    = registerServer;
