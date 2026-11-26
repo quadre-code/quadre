@@ -72,7 +72,6 @@ declare global {
         ERR_NOT_FOUND: 3;
 
         addMenu(
-            winId: number,
             title: string,
             id: string,
             position: string,
@@ -81,7 +80,6 @@ declare global {
         ): void;
 
         addMenuItem(
-            winId: number,
             parentId: string,
             title: string,
             id: string,
@@ -93,37 +91,31 @@ declare global {
         ): void;
 
         getMenuItemState(
-            winId: number,
             commandId: string,
             callback: (err?: number | null, enabled?: boolean, checked?: boolean) => void
         ): void;
 
         getMenuPosition(
-            winId: number,
             commandId: string,
             callback: (err?: string | null, parentId?: string, position?: number) => void
         ): void;
 
         getMenuTitle(
-            winId: number,
             commandId: string,
             callback: (err?: number | null, title?: string) => void
         ): void;
 
         removeMenu(
-            winId: number,
             commandId: string,
             callback: (err?: string | null, deleted?: boolean) => void
         ): void;
 
         removeMenuItem(
-            winId: number,
             commandId: string,
             callback: (err?: string | null, deleted?: boolean) => void
         ): void;
 
         setMenuItemShortcut(
-            winId: number,
             commandId: string,
             shortcut: string,
             displayStr: string,
@@ -131,7 +123,6 @@ declare global {
         ): void;
 
         setMenuItemState(
-            winId: number,
             commandId: string,
             enabled: boolean,
             checked: boolean,
@@ -139,7 +130,6 @@ declare global {
         ): void;
 
         setMenuTitle(
-            winId: number,
             commandId: string,
             title: string,
             callback: (err?: number | null) => void
@@ -191,7 +181,4 @@ declare global {
     var afterLast: (func) => void;
     var waitsForDone: (promise: JQueryPromise<any>, operationName: string, timeout?: number) => void
     var waitsForFail: (promise: JQueryPromise<any>, operationName: string, timeout: number) => void
-
-    // @electron/remote
-    var electronRemote: any;
 }

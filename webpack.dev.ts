@@ -102,8 +102,6 @@ const configs: Array<Configuration> = [
             "./app/preload.ts",
             // Used by `src/utils/UpdateNotification.ts`
             "./app/xml-utils.ts",
-            // Used by `app/appshell/index.ts` through `electronRemote.require`.
-            "./app/appshell/app-menu.ts",
             "./app/appshell/shell.ts",
             // Used by `app/socket-server/index.ts` through DomainManager.loadDomainModulesFromPaths.
             "./app/socket-server/BaseDomain.ts",

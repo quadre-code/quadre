@@ -463,8 +463,7 @@ export class Menu {
             // Targeting parent to get the menu item <a> and the <li> that contains it
             $(_getHTMLMenuItem(menuItemID)).parent().remove();
         } else {
-            const winId = electronRemote.getCurrentWindow().id;
-            brackets.app.removeMenuItem(winId, commandID, function (err) {
+            brackets.app.removeMenuItem(commandID, function (err) {
                 if (err) {
                     console.error("removeMenuItem() -- command not found: " + commandID + " (error: " + err + ")");
                 }
@@ -509,8 +508,7 @@ export class Menu {
                 return;
             }
         } else {
-            const winId = electronRemote.getCurrentWindow().id;
-            brackets.app.removeMenuItem(winId, menuItem.dividerId, function (err) {
+            brackets.app.removeMenuItem(menuItem.dividerId, function (err) {
                 if (err) {
                     console.error("removeMenuDivider() -- divider not found: %s (error: %s)", menuItemID, err);
                 }
@@ -644,8 +642,7 @@ export class Menu {
                 relativeID = (relativeID as RelativeID).sectionMarker;
             }
 
-            const winId = electronRemote.getCurrentWindow().id;
-            brackets.app.addMenuItem(winId, this.id, name, commandID, bindingStr, displayStr, position!, relativeID as string, function (err) {
+            brackets.app.addMenuItem(this.id, name, commandID, bindingStr, displayStr, position!, relativeID as string, function (err) {
                 switch (err) {
                     case NO_ERROR:
                         break;
@@ -981,9 +978,8 @@ export class MenuItem {
     public _checkedChanged(): void {
         const checked = !!this._command.getChecked();
         if (this.isNative) {
-            const winId = electronRemote.getCurrentWindow().id;
             const enabled = !!this._command.getEnabled();
-            brackets.app.setMenuItemState(winId, this._command.getID(), enabled, checked, function (err) {
+            brackets.app.setMenuItemState(this._command.getID(), enabled, checked, function (err) {
                 if (err) {
                     console.log("Error setting menu item state: " + err);
                 }
@@ -998,10 +994,9 @@ export class MenuItem {
      */
     public _enabledChanged(): void {
         if (this.isNative) {
-            const winId = electronRemote.getCurrentWindow().id;
             const enabled = !!this._command.getEnabled();
             const checked = !!this._command.getChecked();
-            brackets.app.setMenuItemState(winId, this._command.getID(), enabled, checked, function (err) {
+            brackets.app.setMenuItemState(this._command.getID(), enabled, checked, function (err) {
                 if (err) {
                     console.log("Error setting menu item state: " + err);
                 }
@@ -1016,8 +1011,7 @@ export class MenuItem {
      */
     public _nameChanged(): void {
         if (this.isNative) {
-            const winId = electronRemote.getCurrentWindow().id;
-            brackets.app.setMenuTitle(winId, this._command.getID(), this._command.getName()!, function (err) {
+            brackets.app.setMenuTitle(this._command.getID(), this._command.getName()!, function (err) {
                 if (err) {
                     console.log("Error setting menu title: " + err);
                 }
@@ -1033,9 +1027,8 @@ export class MenuItem {
      */
     public _keyBindingAdded(event: JQueryEventObject, keyBinding: KeyBindingManager.ExplicitKeyBinding): void {
         if (this.isNative) {
-            const winId = electronRemote.getCurrentWindow().id;
             const shortcutKey = keyBinding.displayKey || keyBinding.key;
-            brackets.app.setMenuItemShortcut(winId, this._command.getID(), shortcutKey, KeyBindingManager.formatKeyDescriptor(shortcutKey), function (err) {
+            brackets.app.setMenuItemShortcut(this._command.getID(), shortcutKey, KeyBindingManager.formatKeyDescriptor(shortcutKey), function (err) {
                 if (err) {
                     console.error("Error setting menu item shortcut: " + err);
                 }
@@ -1051,8 +1044,7 @@ export class MenuItem {
      */
     public _keyBindingRemoved(event: JQueryEventObject, keyBinding: KeyBindingManager.ExplicitKeyBinding): void {
         if (this.isNative) {
-            const winId = electronRemote.getCurrentWindow().id;
-            brackets.app.setMenuItemShortcut(winId, this._command.getID(), "", "", function (err) {
+            brackets.app.setMenuItemShortcut(this._command.getID(), "", "", function (err) {
                 if (err) {
                     console.error("Error setting menu item shortcut: " + err);
                 }
@@ -1112,12 +1104,11 @@ export function addMenu(name: string, id: string, position?: Position, relativeI
     menuMap[id] = menu;
 
     if (!_isHTMLMenu(id)) {
-        const winId = electronRemote.getCurrentWindow().id;
-        brackets.app.addMenu(winId, name, id, position!, relativeID as string, function (err) {
+        brackets.app.addMenu(name, id, position!, relativeID as string, function (err) {
             switch (err) {
                 case NO_ERROR:
                     // Make sure name is up to date
-                    brackets.app.setMenuTitle(winId, id, name, function (err) {
+                    brackets.app.setMenuTitle(id, name, function (err) {
                         if (err) {
                             console.error("setMenuTitle() -- error: " + err);
                         }
@@ -1192,8 +1183,7 @@ export function removeMenu(id: string): void {
     if (_isHTMLMenu(id)) {
         $(_getHTMLMenu(id)).remove();
     } else {
-        const winId = electronRemote.getCurrentWindow().id;
-        brackets.app.removeMenu(winId, id, function (err) {
+        brackets.app.removeMenu(id, function (err) {
             if (err) {
                 console.error("removeMenu() -- id not found: " + id + " (error: " + err + ")");
             }

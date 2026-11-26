@@ -1,9 +1,13 @@
 import * as _ from "lodash";
 import * as electronRemote from "@electron/remote";
 import type { BracketsApp } from "../types";
+import { ipcRenderer } from "electron";
 
 const app = require("./app");
-const appMenu = electronRemote.require(__dirname + "/app-menu");
+
+const NO_ERROR = ipcRenderer.sendSync("app:menu:NO_ERROR");
+const ERR_NOT_FOUND = ipcRenderer.sendSync("app:menu:ERR_NOT_FOUND");
+
 const bracketsApp: BracketsApp = {
     // app/appshell/app
     getNodeState: app.getNodeState,
@@ -31,20 +35,104 @@ const bracketsApp: BracketsApp = {
     installCommandLine: app.installCommandLine,
 
     // app/appshell/app-menu
-    NO_ERROR: appMenu.NO_ERROR,
-    ERR_NOT_FOUND: appMenu.ERR_NOT_FOUND,
+    NO_ERROR: NO_ERROR,
+    ERR_NOT_FOUND: ERR_NOT_FOUND,
 
-    addMenu: appMenu.addMenu,
-    addMenuItem: appMenu.addMenuItem,
-    getMenuItemState: appMenu.getMenuItemState,
-    getMenuPosition: appMenu.getMenuPosition,
-    getMenuTitle: appMenu.getMenuTitle,
-    removeMenu: appMenu.removeMenu,
-    removeMenuItem: appMenu.removeMenuItem,
-    setMenuItemShortcut: appMenu.setMenuItemShortcut,
-    setMenuItemState: appMenu.setMenuItemState,
-    setMenuTitle: appMenu.setMenuTitle,
+    addMenu: (title, id, position, relativeId, callback) => {
+        const [err] = ipcRenderer.sendSync("app:menu:addMenu", title, id, position, relativeId);
+        throwIfError(err);
+
+        callback(err);
+    },
+    addMenuItem: (parentId, title, id, key, displayStr, position, relativeId, callback) => {
+        const [err] = ipcRenderer.sendSync(
+            "app:menu:addMenuItem",
+            parentId,
+            title,
+            id,
+            key,
+            displayStr,
+            position,
+            relativeId
+        );
+        throwIfError(err);
+
+        callback(err);
+    },
+    getMenuItemState: (commandId, callback) => {
+        const [err, enabled, checked] = ipcRenderer.sendSync(
+            "app:menu:getMenuItemState",
+            commandId
+        );
+        throwIfError(err);
+
+        callback(err, enabled, checked);
+    },
+    getMenuPosition: (commandId, callback) => {
+        const [err, parentId, position] = ipcRenderer.sendSync(
+            "app:menu:getMenuPosition",
+            commandId
+        );
+        throwIfError(err);
+
+        callback(err, parentId, position);
+    },
+    getMenuTitle: (commandId, callback) => {
+        const [err, title] = ipcRenderer.sendSync("app:menu:getMenuTitle", commandId);
+        throwIfError(err);
+
+        callback(err, title);
+    },
+    removeMenu: (commandId, callback) => {
+        const [err, deleted] = ipcRenderer.sendSync("app:menu:removeMenu", commandId);
+        throwIfError(err);
+
+        callback(err, deleted);
+    },
+    removeMenuItem: (commandId, callback) => {
+        const [err, deleted] = ipcRenderer.sendSync("app:menu:removeMenuItem", commandId);
+        throwIfError(err);
+
+        callback(err, deleted);
+    },
+    setMenuItemShortcut: (commandId, shortcut, displayStr, callback) => {
+        const [err] = ipcRenderer.sendSync(
+            "app:menu:setMenuItemShortcut",
+            commandId,
+            shortcut,
+            displayStr
+        );
+        throwIfError(err);
+
+        callback(err);
+    },
+    setMenuItemState: (commandId, enabled, checked, callback) => {
+        const [err] = ipcRenderer.sendSync(
+            "app:menu:setMenuItemState",
+            commandId,
+            enabled,
+            checked
+        );
+        throwIfError(err);
+
+        callback(err);
+    },
+    setMenuTitle: (commandId, title, callback) => {
+        const [err] = ipcRenderer.sendSync("app:menu:setMenuTitle", commandId, title);
+        throwIfError(err);
+
+        callback(err);
+    },
 };
+
+function throwIfError(err: any): void {
+    if (err && typeof err === "object" && err.isError) {
+        let actualErr = err;
+        actualErr = new Error(err.message);
+        actualErr.name = err.name;
+        throw actualErr;
+    }
+}
 
 const fs = _.extend({}, require("fs-extra"), require("./fs-additions"));
 const shell = electronRemote.require(__dirname + "/shell");
