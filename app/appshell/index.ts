@@ -34,6 +34,11 @@ const bracketsApp: BracketsApp = {
     getDroppedFiles: app.getDroppedFiles,
     installCommandLine: app.installCommandLine,
 
+    // main
+    restart: (url: string) => {
+        ipcRenderer.invoke("restart", url);
+    },
+
     // app/appshell/app-menu
     NO_ERROR: NO_ERROR,
     ERR_NOT_FOUND: ERR_NOT_FOUND,

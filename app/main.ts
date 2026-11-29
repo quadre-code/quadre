@@ -97,8 +97,19 @@ ipcMain.on("brackets-app-ready", () => {
     }
 });
 
+function registerMainIpcHandlers(): void {
+    // Here to avoid circular dependency: main -> ipc-handler -> main.
+    ipcMain.handle("restart", (event, url) => {
+        return new Promise<void>((resolve, reject) => {
+            restart(url);
+            resolve();
+        });
+    });
+}
+
 app.on("ready", function () {
     registerIpcHandlers();
+    registerMainIpcHandlers();
 
     const win = openMainBracketsWindow();
     try {
