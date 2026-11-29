@@ -22,59 +22,55 @@
  *
  */
 
-define(function (require, exports, module) {
-    "use strict";
+/// <amd-dependency path="module" name="module"/>
 
-    var _                       = brackets.getModule("thirdparty/lodash"),
-        Mustache                = brackets.getModule("thirdparty/mustache/mustache"),
-        PreferencesManager      = brackets.getModule("preferences/PreferencesManager"),
-        Strings                 = brackets.getModule("strings"),
-        Dialogs                 = brackets.getModule("widgets/Dialogs"),
-        ExtensionUtils          = brackets.getModule("utils/ExtensionUtils"),
+const _                       = brackets.getModule("thirdparty/lodash");
+const Mustache                = brackets.getModule("thirdparty/mustache/mustache");
+const PreferencesManager      = brackets.getModule("preferences/PreferencesManager");
+const Strings                 = brackets.getModule("strings");
+const Dialogs                 = brackets.getModule("widgets/Dialogs");
+const ExtensionUtils          = brackets.getModule("utils/ExtensionUtils");
 
-        HealthDataPreviewDialog = require("text!htmlContent/healthdata-preview-dialog.html"),
-        HealthDataManager       = require("HealthDataManager");
+import * as HealthDataPreviewDialog from "text!htmlContent/healthdata-preview-dialog.html";
+import * as HealthDataManager from "HealthDataManager";
 
-    var prefs = PreferencesManager.getExtensionPrefs("healthData");
+const prefs = PreferencesManager.getExtensionPrefs("healthData");
 
-    ExtensionUtils.loadStyleSheet(module, "styles.css");
+ExtensionUtils.loadStyleSheet(module, "styles.css");
 
-    /**
-     * Show the dialog for previewing the Health Data that will be sent.
-     */
-    function previewHealthData() {
-        var result = new $.Deferred();
+/**
+ * Show the dialog for previewing the Health Data that will be sent.
+ */
+export function previewHealthData() {
+    const result = $.Deferred();
 
-        HealthDataManager.getHealthData().done(function (healthDataObject) {
-            var combinedHealthAnalyticsData = HealthDataManager.getAnalyticsData(),
-                content;
-            combinedHealthAnalyticsData = [healthDataObject, combinedHealthAnalyticsData ];
-            content = JSON.stringify(combinedHealthAnalyticsData, null, 4);
-            content = _.escape(content);
-            content = content.replace(/ /g, "&nbsp;");
-            content = content.replace(/(?:\r\n|\r|\n)/g, "<br />");
+    HealthDataManager.getHealthData().done(function (healthDataObject) {
+        let combinedHealthAnalyticsData: any = HealthDataManager.getAnalyticsData();
+        let content;
+        combinedHealthAnalyticsData = [healthDataObject, combinedHealthAnalyticsData ];
+        content = JSON.stringify(combinedHealthAnalyticsData, null, 4);
+        content = _.escape(content);
+        content = content.replace(/ /g, "&nbsp;");
+        content = content.replace(/(?:\r\n|\r|\n)/g, "<br />");
 
-            var hdPref   = prefs.get("healthDataTracking"),
-                template = Mustache.render(HealthDataPreviewDialog, {Strings: Strings, content: content, hdPref: hdPref}),
-                $template = $(template);
+        const hdPref   = prefs.get("healthDataTracking");
+        const template = Mustache.render(HealthDataPreviewDialog, {Strings: Strings, content: content, hdPref: hdPref});
+        const $template = $(template);
 
-            Dialogs.addLinkTooltips($template);
+        Dialogs.addLinkTooltips($template);
 
-            Dialogs.showModalDialogUsingTemplate($template).done(function (id) {
+        Dialogs.showModalDialogUsingTemplate($template).done(function (id) {
 
-                if (id === "save") {
-                    var newHDPref = $template.find("[data-target]:checkbox").is(":checked");
-                    if (hdPref !== newHDPref) {
-                        prefs.set("healthDataTracking", newHDPref);
-                    }
+            if (id === "save") {
+                const newHDPref = $template.find("[data-target]:checkbox").is(":checked");
+                if (hdPref !== newHDPref) {
+                    prefs.set("healthDataTracking", newHDPref);
                 }
-            });
-
-            return result.resolve();
+            }
         });
 
-        return result.promise();
-    }
+        return result.resolve();
+    });
 
-    exports.previewHealthData = previewHealthData;
-});
+    return result.promise();
+}

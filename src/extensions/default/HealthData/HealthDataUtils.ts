@@ -22,89 +22,82 @@
  *
  */
 
-define(function (require, exports, module) {
-    "use strict";
+const _                   = brackets.getModule("thirdparty/lodash");
+const ExtensionManager    = brackets.getModule("extensibility/ExtensionManager");
+const PreferencesManager  = brackets.getModule("preferences/PreferencesManager");
 
-    var _                   = brackets.getModule("thirdparty/lodash"),
-        ExtensionManager    = brackets.getModule("extensibility/ExtensionManager"),
-        PreferencesManager  = brackets.getModule("preferences/PreferencesManager");
-
-    var themesPref          = PreferencesManager.getExtensionPrefs("themes");
+const themesPref          = PreferencesManager.getExtensionPrefs("themes");
 
 
-    /**
-     * @private
-     * Check for the extensions whether it is user installed and present in the registry.
-     * @param {Object} extensions synchronized with registry object
-     * return {Array} userInstalledExtensions
-    */
-    function getUserExtensionsPresentInRegistry(extensions) {
-        var userInstalledExtensions = [];
-        _.forEach(extensions, function (extension, extensionId) {
-            if (extension && extension.installInfo && extension.installInfo.locationType === ExtensionManager.LOCATION_USER && extension.registryInfo) {
-                userInstalledExtensions.push({"name" : extensionId, "version" : extension.installInfo.metadata.version});
-            }
-        });
+/**
+ * @private
+ * Check for the extensions whether it is user installed and present in the registry.
+ * @param {Object} extensions synchronized with registry object
+ * return {Array} userInstalledExtensions
+*/
+function getUserExtensionsPresentInRegistry(extensions) {
+    const userInstalledExtensions: Array<any> = [];
+    _.forEach(extensions, function (extension, extensionId) {
+        if (extension && extension.installInfo && extension.installInfo.locationType === ExtensionManager.LOCATION_USER && extension.registryInfo) {
+            userInstalledExtensions.push({"name" : extensionId, "version" : extension.installInfo.metadata.version});
+        }
+    });
 
-        return userInstalledExtensions;
-    }
-    /**
-     * Utility function to get the user installed extension which are present in the registry
-     */
-    function getUserInstalledExtensions() {
-        var result = new $.Deferred();
+    return userInstalledExtensions;
+}
+/**
+ * Utility function to get the user installed extension which are present in the registry
+ */
+export function getUserInstalledExtensions() {
+    const result = $.Deferred();
 
-        if (!ExtensionManager.hasDownloadedRegistry) {
-            ExtensionManager.downloadRegistry().done(function () {
-                result.resolve(getUserExtensionsPresentInRegistry(ExtensionManager.extensions));
-            })
-                .fail(function () {
-                    result.resolve([]);
-                });
-        } else {
+    if (!ExtensionManager.hasDownloadedRegistry) {
+        ExtensionManager.downloadRegistry().done(function () {
             result.resolve(getUserExtensionsPresentInRegistry(ExtensionManager.extensions));
-        }
-
-        return result.promise();
+        })
+            .fail(function () {
+                result.resolve([]);
+            });
+    } else {
+        result.resolve(getUserExtensionsPresentInRegistry(ExtensionManager.extensions));
     }
 
-    /**
-     * Utility function to get the user installed theme which are present in the registry
-     */
-    function getUserInstalledTheme() {
-        var result = new $.Deferred();
+    return result.promise();
+}
 
-        var installedTheme = themesPref.get("theme"),
-            bracketsTheme;
+/**
+ * Utility function to get the user installed theme which are present in the registry
+ */
+export function getUserInstalledTheme() {
+    const result = $.Deferred();
 
-        if (installedTheme === "light-theme" || installedTheme === "dark-theme") {
-            return result.resolve(installedTheme);
-        }
+    const installedTheme = themesPref.get("theme");
+    let bracketsTheme;
 
-        if (!ExtensionManager.hasDownloadedRegistry) {
-            ExtensionManager.downloadRegistry().done(function () {
-                bracketsTheme = ExtensionManager.extensions[installedTheme];
-                if (bracketsTheme && bracketsTheme.installInfo && bracketsTheme.installInfo.locationType === ExtensionManager.LOCATION_USER && bracketsTheme.registryInfo) {
-                    result.resolve(installedTheme);
-                } else {
-                    result.reject();
-                }
-            })
-                .fail(function () {
-                    result.reject();
-                });
-        } else {
+    if (installedTheme === "light-theme" || installedTheme === "dark-theme") {
+        return result.resolve(installedTheme);
+    }
+
+    if (!ExtensionManager.hasDownloadedRegistry) {
+        ExtensionManager.downloadRegistry().done(function () {
             bracketsTheme = ExtensionManager.extensions[installedTheme];
             if (bracketsTheme && bracketsTheme.installInfo && bracketsTheme.installInfo.locationType === ExtensionManager.LOCATION_USER && bracketsTheme.registryInfo) {
                 result.resolve(installedTheme);
             } else {
                 result.reject();
             }
+        })
+            .fail(function () {
+                result.reject();
+            });
+    } else {
+        bracketsTheme = ExtensionManager.extensions[installedTheme];
+        if (bracketsTheme && bracketsTheme.installInfo && bracketsTheme.installInfo.locationType === ExtensionManager.LOCATION_USER && bracketsTheme.registryInfo) {
+            result.resolve(installedTheme);
+        } else {
+            result.reject();
         }
-
-        return result.promise();
     }
 
-    exports.getUserInstalledExtensions      = getUserInstalledExtensions;
-    exports.getUserInstalledTheme           = getUserInstalledTheme;
-});
+    return result.promise();
+}
