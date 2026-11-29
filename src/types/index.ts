@@ -299,6 +299,8 @@ declare global {
         setLocale(locale: string): void;
         isLocaleDefault(): boolean;
         _getGlobalRequireJSConfig(): any;
+
+        isDev: boolean;
     };
     // eslint-disable-next-line no-undef
     const electron: typeof Electron;

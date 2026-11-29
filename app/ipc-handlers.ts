@@ -1,5 +1,8 @@
 import { BrowserWindow, ipcMain } from "electron";
 import * as appMenu from "./appshell/app-menu";
+import * as utils from "./utils";
+
+const isDev = utils.isDev();
 
 export function registerIpcHandlers(): void {
     ipcMain.on("app:menu:NO_ERROR", (event) => {
@@ -170,6 +173,10 @@ export function registerIpcHandlers(): void {
         } catch (err) {
             event.returnValue = [getSerializedErr(err)];
         }
+    });
+
+    ipcMain.on("isDev", (event) => {
+        event.returnValue = isDev;
     });
 }
 

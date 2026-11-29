@@ -272,8 +272,7 @@ export function checkHealthDataSend(forceSend?) {
 
         if (currentTime >= nextTimeToSend || forceSend) {
             // Check if the app is not running in dev mode
-            const isDev = electronRemote.require(node.__dirname + "/utils").isDev;
-            if (isDev()) {
+            if (brackets.isDev) {
                 result.reject();
                 return;
             }

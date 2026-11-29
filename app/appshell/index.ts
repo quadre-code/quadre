@@ -143,5 +143,7 @@ delete fs.delete;
 // make sure extensions folder exists
 fs.ensureDir(bracketsApp.getExtensionsFolder());
 
+const isDev = ipcRenderer.sendSync("isDev");
+
 // this needs to be node-require style export
-module.exports = { app: bracketsApp, fs, shell, inElectron: true, windowGoingAway: false };
+module.exports = { app: bracketsApp, fs, shell, inElectron: true, windowGoingAway: false, isDev };
