@@ -53,7 +53,6 @@ export interface BracketsApp {
     ERR_NOT_FOUND: 3;
 
     addMenu(
-        winId: number,
         title: string,
         id: string,
         position: string,
@@ -62,7 +61,6 @@ export interface BracketsApp {
     ): void;
 
     addMenuItem(
-        winId: number,
         parentId: string,
         title: string,
         id: string,
@@ -74,37 +72,25 @@ export interface BracketsApp {
     ): void;
 
     getMenuItemState(
-        winId: number,
         commandId: string,
         callback: (err?: number | null, enabled?: boolean, checked?: boolean) => void
     ): void;
 
     getMenuPosition(
-        winId: number,
         commandId: string,
         callback: (err?: string | null, parentId?: string, position?: number) => void
     ): void;
 
-    getMenuTitle(
-        winId: number,
-        commandId: string,
-        callback: (err?: number | null, title?: string) => void
-    ): void;
+    getMenuTitle(commandId: string, callback: (err?: number | null, title?: string) => void): void;
 
-    removeMenu(
-        winId: number,
-        commandId: string,
-        callback: (err?: string | null, deleted?: boolean) => void
-    ): void;
+    removeMenu(commandId: string, callback: (err?: string | null, deleted?: boolean) => void): void;
 
     removeMenuItem(
-        winId: number,
         commandId: string,
         callback: (err?: string | null, deleted?: boolean) => void
     ): void;
 
     setMenuItemShortcut(
-        winId: number,
         commandId: string,
         shortcut: string,
         displayStr: string,
@@ -112,17 +98,11 @@ export interface BracketsApp {
     ): void;
 
     setMenuItemState(
-        winId: number,
         commandId: string,
         enabled: boolean,
         checked: boolean,
         callback: (err?: number | null) => void
     ): void;
 
-    setMenuTitle(
-        winId: number,
-        commandId: string,
-        title: string,
-        callback: (err?: number | null) => void
-    ): void;
+    setMenuTitle(commandId: string, title: string, callback: (err?: number | null) => void): void;
 }

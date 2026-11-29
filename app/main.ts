@@ -24,6 +24,7 @@ import { readBracketsPreferences } from "./brackets-config";
 import { wins, menuTemplates } from "./shared";
 import * as shellState from "./shell-state";
 import * as SocketServer from "./socket-server"; // Implementation of Brackets' shell server
+import { registerIpcHandlers } from "./ipc-handlers";
 
 electronRemote.initialize();
 
@@ -97,6 +98,8 @@ ipcMain.on("brackets-app-ready", () => {
 });
 
 app.on("ready", function () {
+    registerIpcHandlers();
+
     const win = openMainBracketsWindow();
     try {
         // eslint-disable-next-line no-new

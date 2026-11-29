@@ -137,8 +137,7 @@ module.exports = {
                 "afterLast": false,
                 "waitsForDone": false,
                 "waitsForFail": false,
-                "electron": false,
-                "electronRemote": false
+                "electron": false
             }
         },
         // Tests node files
