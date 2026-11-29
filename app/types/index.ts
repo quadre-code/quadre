@@ -48,6 +48,9 @@ export interface BracketsApp {
     getDroppedFiles(callback: (err?: Error, paths?: Array<string>) => void): void;
     installCommandLine(callback: (err?: Error) => void): void;
 
+    // main
+    restart(url: string): void;
+
     // app/appshell/app-menu
     NO_ERROR: null;
     ERR_NOT_FOUND: 3;
