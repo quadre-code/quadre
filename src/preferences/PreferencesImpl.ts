@@ -27,14 +27,12 @@
  * to be essentially private implementation that can be overridden for tests.
  */
 
-const isDev = electronRemote.require(node.__dirname + "/utils").isDev();
-
 import * as PreferencesBase from "./PreferencesBase";
 import * as Async from "utils/Async";
 
 // The SETTINGS_FILENAME is used with a preceding "." within user projects
 export const SETTINGS_FILENAME = "brackets.json";
-export const STATE_FILENAME    = isDev ? "state-dev.json" : "state.json";
+export const STATE_FILENAME    = brackets.isDev ? "state-dev.json" : "state.json";
 
 // User-level preferences
 export const userPrefFile = brackets.app.getApplicationSupportDirectory() + "/" + SETTINGS_FILENAME;
