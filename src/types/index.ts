@@ -60,6 +60,7 @@ import NodeDomain = require("utils/NodeDomain");
 import * as StringMatch from "utils/StringMatch";
 import * as StringUtils from "utils/StringUtils";
 import * as TokenUtils from "utils/TokenUtils";
+import * as UrlParams from "utils/UrlParams";
 import * as ViewUtils from "utils/ViewUtils";
 import * as ViewStateManager from "view/ViewStateManager";
 import * as DefaultDialogs from "widgets/DefaultDialogs";
@@ -275,6 +276,7 @@ declare global {
             : T extends "utils/StringMatch" ? typeof StringMatch
             : T extends "utils/StringUtils" ? typeof StringUtils
             : T extends "utils/TokenUtils" ? typeof TokenUtils
+            : T extends "utils/UrlParams" ? typeof UrlParams
             : T extends "utils/ViewUtils" ? typeof ViewUtils
             : T extends "view/ViewStateManager" ? typeof ViewStateManager
             : T extends "widgets/DefaultDialogs" ? typeof DefaultDialogs

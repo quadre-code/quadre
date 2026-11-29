@@ -22,52 +22,47 @@
  *
  */
 
-define(function (require, exports, module) {
-    "use strict";
+const AppInit                 = brackets.getModule("utils/AppInit");
+const HealthLogger            = brackets.getModule("utils/HealthLogger");
+const Menus                   = brackets.getModule("command/Menus");
+const CommandManager          = brackets.getModule("command/CommandManager");
+const Strings                 = brackets.getModule("strings");
+const Commands                = brackets.getModule("command/Commands");
+const PreferencesManager      = brackets.getModule("preferences/PreferencesManager");
 
-    var AppInit                 = brackets.getModule("utils/AppInit"),
-        HealthLogger            = brackets.getModule("utils/HealthLogger"),
-        Menus                   = brackets.getModule("command/Menus"),
-        CommandManager          = brackets.getModule("command/CommandManager"),
-        Strings                 = brackets.getModule("strings"),
-        Commands                = brackets.getModule("command/Commands"),
-        PreferencesManager      = brackets.getModule("preferences/PreferencesManager"),
+import * as HealthDataNotification from "HealthDataNotification";  // self-initializes to show first-launch notification
+import * as HealthDataManager from "HealthDataManager";  // self-initializes timer to send data
+import * as HealthDataPopup from "HealthDataPopup";
 
-        HealthDataNotification  = require("HealthDataNotification"),  // self-initializes to show first-launch notification
-        HealthDataManager       = require("HealthDataManager"),  // self-initializes timer to send data
-        HealthDataPopup         = require("HealthDataPopup");
+const menu            = Menus.getMenu(Menus.AppMenuBar.HELP_MENU);
+const healthDataCmdId = "healthData.healthDataStatistics";
 
-    var menu            = Menus.getMenu(Menus.AppMenuBar.HELP_MENU),
-        healthDataCmdId = "healthData.healthDataStatistics";
+// Handles the command execution for Health Data menu item
+function handleHealthDataStatistics() {
+    HealthDataNotification.handleHealthDataStatistics();
+}
 
-    // Handles the command execution for Health Data menu item
-    function handleHealthDataStatistics() {
-        HealthDataNotification.handleHealthDataStatistics();
-    }
+// Register the command and add the menu item for the Health Data Statistics
+function addCommand() {
+    CommandManager.register(Strings.CMD_HEALTH_DATA_STATISTICS, healthDataCmdId, handleHealthDataStatistics);
 
-    // Register the command and add the menu item for the Health Data Statistics
-    function addCommand() {
-        CommandManager.register(Strings.CMD_HEALTH_DATA_STATISTICS, healthDataCmdId, handleHealthDataStatistics);
+    menu.addMenuItem(healthDataCmdId, "", Menus.AFTER, Commands.HELP_SHOW_EXT_FOLDER);
+    menu.addMenuDivider(Menus.AFTER, Commands.HELP_SHOW_EXT_FOLDER);
+}
 
-        menu.addMenuItem(healthDataCmdId, "", Menus.AFTER, Commands.HELP_SHOW_EXT_FOLDER);
-        menu.addMenuDivider(Menus.AFTER, Commands.HELP_SHOW_EXT_FOLDER);
-    }
+function initTest() {
+    brackets.test.HealthDataPreview      = require("HealthDataPreview");
+    brackets.test.HealthDataManager      = HealthDataManager;
+    brackets.test.HealthDataNotification = HealthDataNotification;
+    brackets.test.HealthDataPopup        = HealthDataPopup;
 
-    function initTest() {
-        brackets.test.HealthDataPreview      = require("HealthDataPreview");
-        brackets.test.HealthDataManager      = HealthDataManager;
-        brackets.test.HealthDataNotification = HealthDataNotification;
-        brackets.test.HealthDataPopup        = HealthDataPopup;
+    const prefs = PreferencesManager.getExtensionPrefs("healthData");
+    HealthLogger.setHealthLogsEnabled(prefs.get("healthDataTracking"));
+}
 
-        var prefs = PreferencesManager.getExtensionPrefs("healthData");
-        HealthLogger.setHealthLogsEnabled(prefs.get("healthDataTracking"));
-    }
-
-    AppInit.appReady(function () {
-        initTest();
-        HealthLogger.init();
-    });
-
-    addCommand();
-
+AppInit.appReady(function () {
+    initTest();
+    HealthLogger.init();
 });
+
+addCommand();

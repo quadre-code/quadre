@@ -1,0 +1,9 @@
+{
+    "license": "MIT",
+    "dependencies": {
+        "node-uuid": "^1.4.3"
+    },
+    "devDependencies": {
+        "@types/uuid": "^2.0.35"
+    }
+}
