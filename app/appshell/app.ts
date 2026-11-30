@@ -1,11 +1,10 @@
 import * as assert from "assert";
 import * as pathLib from "path";
 import * as utils from "../utils";
-import { shell } from "electron";
-import * as electronRemote from "@electron/remote";
+import * as shellState from "../shell-state";
+import { BrowserWindow, shell, app } from "electron";
 import { machineId } from "node-machine-id";
 
-const app = electronRemote.app;
 const REMOTE_DEBUGGING_PORT = 9234; // TODO: this is hardcoded in brackets-shell
 const startupTime = process.hrtime();
 
@@ -22,8 +21,6 @@ export const ERR_NODE_NOT_YET_STARTED = -1;
 export const ERR_NODE_PORT_NOT_YET_SET = -2;
 // TODO: this should be changeable
 export const language = "en";
-
-const shellState = electronRemote.require(__dirname + "/../shell-state");
 
 export function getNodeState(callback: (errCode: string, port: number) => void): void {
     process.nextTick(function () {
@@ -88,8 +85,12 @@ export function getPendingFilesToOpen(
     });
 }
 
-export function getRemoteDebuggingPort(): number {
-    return REMOTE_DEBUGGING_PORT;
+export function getRemoteDebuggingPort(
+    callback: (err: string | null, port?: number) => void
+): void {
+    process.nextTick(function () {
+        callback(null, REMOTE_DEBUGGING_PORT);
+    });
 }
 
 export function getUserHomeDirectory(): string {
@@ -128,13 +129,20 @@ export function openURLInDefaultBrowser(url: string, callback?: (err?: Error) =>
     });
 }
 
-export function quit(): void {
-    // close current window, shell will quit when all windows are closed
-    electronRemote.getCurrentWindow().close();
+export function getSystemDefaultApp(
+    graphicsFileTypes: string,
+    callback: (err?: Error, out?: string) => void
+): void {
+    // TODO: implement
+    callback(new Error("app.getSystemDefaultApp not implemented"));
 }
 
-export function showDeveloperTools(): void {
-    const win = electronRemote.getCurrentWindow();
+export function quit(win: BrowserWindow): void {
+    // close current window, shell will quit when all windows are closed
+    win.close();
+}
+
+export function showDeveloperTools(win: BrowserWindow): void {
     win.webContents.openDevTools({ mode: "detach" });
 }
 
