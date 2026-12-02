@@ -3,36 +3,112 @@ import * as electronRemote from "@electron/remote";
 import type { BracketsApp } from "../types";
 import { ipcRenderer } from "electron";
 
-const app = require("./app");
-
 const NO_ERROR = ipcRenderer.sendSync("app:menu:NO_ERROR");
 const ERR_NOT_FOUND = ipcRenderer.sendSync("app:menu:ERR_NOT_FOUND");
 
+const language = ipcRenderer.sendSync("app:window:language");
+
 const bracketsApp: BracketsApp = {
     // app/appshell/app
-    getNodeState: app.getNodeState,
-    getApplicationSupportDirectory: app.getApplicationSupportDirectory,
-    getExtensionsFolder: app.getExtensionsFolder,
-    showExtensionsFolder: app.showExtensionsFolder,
-    getElapsedMilliseconds: app.getElapsedMilliseconds,
-    getUserHomeDirectory: app.getUserHomeDirectory,
-    getUserDocumentsDirectory: app.getUserDocumentsDirectory,
-    quit: app.quit,
-    showDeveloperTools: app.showDeveloperTools,
-    showOSFolder: app.showOSFolder,
-    getMachineHash: app.getMachineHash,
-    language: app.language,
+    getNodeState: (callback) => {
+        const [errCode, port] = ipcRenderer.sendSync("app:window:getNodeState");
+        callback(errCode, port);
+    },
+    getApplicationSupportDirectory: () => {
+        const response = ipcRenderer.sendSync("app:window:getApplicationSupportDirectory");
+        return response;
+    },
+    getExtensionsFolder: () => {
+        const response = ipcRenderer.sendSync("app:window:getExtensionsFolder");
+        return response;
+    },
+    showExtensionsFolder: (appURL, callback) => {
+        const [err] = ipcRenderer.sendSync("app:window:showExtensionsFolder", appURL);
+        throwIfError(err);
+
+        callback(err);
+    },
+    getElapsedMilliseconds: () => {
+        const response = ipcRenderer.sendSync("app:window:getElapsedMilliseconds");
+        return response;
+    },
+    getUserHomeDirectory: () => {
+        const response = ipcRenderer.sendSync("app:window:getUserHomeDirectory");
+        return response;
+    },
+    getUserDocumentsDirectory: () => {
+        const response = ipcRenderer.sendSync("app:window:getUserDocumentsDirectory");
+        return response;
+    },
+    quit: () => {
+        ipcRenderer.invoke("app:window:quit");
+    },
+    showDeveloperTools: () => {
+        ipcRenderer.invoke("app:window:showDeveloperTools");
+    },
+    showOSFolder: (path, callback) => {
+        const [err] = ipcRenderer.sendSync("app:window:showOSFolder", path);
+        throwIfError(err);
+
+        if (callback) {
+            callback(err);
+        }
+    },
+    getMachineHash: (callback) => {
+        const [err, hash] = ipcRenderer.sendSync("app:window:getMachineHash");
+        throwIfError(err);
+
+        callback(err, hash);
+    },
+    language: language,
 
     // TODO\CHECK
-    openLiveBrowser: app.openLiveBrowser,
-    closeLiveBrowser: app.closeLiveBrowser,
-    dragWindow: app.dragWindow,
-    openURLInDefaultBrowser: app.openURLInDefaultBrowser,
-    getSystemDefaultApp: app.getSystemDefaultApp,
-    getRemoteDebuggingPort: app.getRemoteDebuggingPort,
-    getPendingFilesToOpen: app.getPendingFilesToOpen,
-    getDroppedFiles: app.getDroppedFiles,
-    installCommandLine: app.installCommandLine,
+
+    openLiveBrowser: (url, enableRemoteDebugging, callback) => {
+        const [err, pid] = ipcRenderer.sendSync(
+            "app:window:openLiveBrowser",
+            url,
+            enableRemoteDebugging
+        );
+        callback(err, pid);
+    },
+    closeLiveBrowser: (callback, pid) => {
+        const [err] = ipcRenderer.sendSync("app:window:closeLiveBrowser", pid);
+        callback(err);
+    },
+    dragWindow: () => {
+        ipcRenderer.sendSync("app:window:dragWindow");
+    },
+    openURLInDefaultBrowser: (url, callback) => {
+        const [err] = ipcRenderer.sendSync("app:window:openURLInDefaultBrowser", url);
+        if (callback) {
+            callback(err);
+        }
+    },
+    getSystemDefaultApp: (graphicsFileTypes, callback) => {
+        const [err, out] = ipcRenderer.sendSync(
+            "app:window:getSystemDefaultApp",
+            graphicsFileTypes
+        );
+        callback(err, out);
+    },
+    getRemoteDebuggingPort: (callback) => {
+        // TODO: it crash on startup...
+        // const [err, port] = ipcRenderer.sendSync("app:window:getRemoteDebuggingPort");
+        // callback(err, port);
+    },
+    getPendingFilesToOpen: (callback) => {
+        const [err, filePaths] = ipcRenderer.sendSync("app:window:getPendingFilesToOpen");
+        callback(err, filePaths);
+    },
+    getDroppedFiles: (callback) => {
+        const [err, paths] = ipcRenderer.sendSync("app:window:getDroppedFiles");
+        callback(err, paths);
+    },
+    installCommandLine: (callback) => {
+        const [err] = ipcRenderer.sendSync("app:window:installCommandLine");
+        callback(err);
+    },
 
     // main
     restart: (url: string) => {

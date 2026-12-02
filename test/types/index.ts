@@ -62,7 +62,7 @@ declare global {
             graphicsFileTypes: string,
             callback: (err: Error, out: string) => void
         ): void;
-        getRemoteDebuggingPort(callback: (err?: string, port?: number) => void): number;
+        getRemoteDebuggingPort(callback: (err: string | null, port?: number) => void): void;
         getPendingFilesToOpen(callback: (err?: Error, filePaths?: Array<string>) => void): void;
         getDroppedFiles(callback: (err?: Error, paths?: Array<string>) => void): void;
         installCommandLine(callback: (err?: Error) => void): void;
@@ -100,15 +100,9 @@ declare global {
             callback: (err?: string | null, parentId?: string, position?: number) => void
         ): void;
 
-        getMenuTitle(
-            commandId: string,
-            callback: (err?: number | null, title?: string) => void
-        ): void;
+        getMenuTitle(commandId: string, callback: (err?: number | null, title?: string) => void): void;
 
-        removeMenu(
-            commandId: string,
-            callback: (err?: string | null, deleted?: boolean) => void
-        ): void;
+        removeMenu(commandId: string, callback: (err?: string | null, deleted?: boolean) => void): void;
 
         removeMenuItem(
             commandId: string,
@@ -129,11 +123,7 @@ declare global {
             callback: (err?: number | null) => void
         ): void;
 
-        setMenuTitle(
-            commandId: string,
-            title: string,
-            callback: (err?: number | null) => void
-        ): void;
+        setMenuTitle(commandId: string, title: string, callback: (err?: number | null) => void): void;
     }
 
     // these are globals from /app/preload.ts

@@ -43,7 +43,7 @@ export interface BracketsApp {
         graphicsFileTypes: string,
         callback: (err: Error, out: string) => void
     ): void;
-    getRemoteDebuggingPort(callback: (err?: string, port?: number) => void): number;
+    getRemoteDebuggingPort(callback: (err: string | null, port?: number) => void): void;
     getPendingFilesToOpen(callback: (err?: Error, filePaths?: Array<string>) => void): void;
     getDroppedFiles(callback: (err?: Error, paths?: Array<string>) => void): void;
     installCommandLine(callback: (err?: Error) => void): void;
