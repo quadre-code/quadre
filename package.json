@@ -62,7 +62,7 @@
     "isbinaryfile": "3.0.2",
     "lodash": "^4.18.1",
     "node-machine-id": "^1.1.12",
-    "npm": "^10.9.9",
+    "npm": "^11.21.3",
     "portscanner": "^2.2.0",
     "request": "^2.88.0",
     "requirejs": "^2.3.7",
