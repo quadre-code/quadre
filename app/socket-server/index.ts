@@ -2,9 +2,9 @@ import * as http from "http";
 import { DomainManager, ConnectionManager } from "./domain-manager";
 import { getLogger } from "../utils";
 import { Server as WebSocketServer } from "ws";
+import * as portscanner from "portscanner";
 
 const log = getLogger("socket-server");
-const portscanner = require("portscanner");
 
 const DEFAULT_PORT = 8123;
 let httpServer: http.Server | null = null;

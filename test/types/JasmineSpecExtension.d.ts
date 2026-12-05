@@ -1,5 +1,5 @@
 declare module jasmine {
     interface Spec {
-        category: "integration"
+        category: "integration" | "livepreview"
     }
 }

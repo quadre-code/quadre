@@ -1,4 +1,7 @@
+import { getLogger } from "../utils";
 import type { DomainManager } from "./domain-manager";
+
+const log = getLogger("connection-manager");
 
 /**
  * @private
@@ -26,6 +29,7 @@ function cmdEnableDebugger(): void {
  */
 function cmdRestartNode(): void {
     // TODO:
+    log.error("cmdRestartNode not implemented yet");
 }
 
 /**
