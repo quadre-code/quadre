@@ -22,48 +22,45 @@
  *
  */
 
-define(function (require, exports, module) {
-    "use strict";
+/// <amd-dependency path="module" name="module"/>
 
-    var AppInit              = brackets.getModule("utils/AppInit"),
-        ExtensionUtils       = brackets.getModule("utils/ExtensionUtils"),
-        LiveDevServerManager = brackets.getModule("LiveDevelopment/LiveDevServerManager"),
-        NodeDomain           = brackets.getModule("utils/NodeDomain"),
-        ProjectManager       = brackets.getModule("project/ProjectManager"),
-        StaticServer         = require("StaticServer");
+const AppInit              = brackets.getModule("utils/AppInit");
+const ExtensionUtils       = brackets.getModule("utils/ExtensionUtils");
+const LiveDevServerManager = brackets.getModule("LiveDevelopment/LiveDevServerManager");
+const NodeDomain           = brackets.getModule("utils/NodeDomain");
+const ProjectManager       = brackets.getModule("project/ProjectManager");
+import StaticServer = require("StaticServer");
 
-    /**
-     * @private
-     * @type {string} fullPath of the StaticServerDomain implementation
-     */
-    var _domainPath = ExtensionUtils.getModulePath(module, "node/StaticServerDomain");
+/**
+ * @private
+ * @type {string} fullPath of the StaticServerDomain implementation
+ */
+const _domainPath = ExtensionUtils.getModulePath(module, "node/StaticServerDomain");
 
-    /**
-     * @private
-     * @type {NodeDomain}
-     */
-    var _nodeDomain = new NodeDomain("staticServer", _domainPath);
+/**
+ * @private
+ * @type {NodeDomain}
+ */
+export const _nodeDomain = new NodeDomain("staticServer", _domainPath);
 
-    /**
-     * @private
-     * @return {StaticServerProvider} The singleton StaticServerProvider initialized
-     * on app ready.
-     */
-    function _createStaticServer() {
-        var config = {
-            nodeDomain      : _nodeDomain,
-            pathResolver    : ProjectManager.makeProjectRelativeIfPossible,
-            root            : ProjectManager.getProjectRoot().fullPath
-        };
+/**
+ * @private
+ * @return {StaticServerProvider} The singleton StaticServerProvider initialized
+ * on app ready.
+ */
+function _createStaticServer() {
+    const config = {
+        nodeDomain      : _nodeDomain,
+        pathResolver    : ProjectManager.makeProjectRelativeIfPossible,
+        root            : ProjectManager.getProjectRoot()!.fullPath
+    };
 
-        return new StaticServer(config);
-    }
+    return new StaticServer(config);
+}
 
-    AppInit.appReady(function () {
-        LiveDevServerManager.registerServer({ create: _createStaticServer }, 5);
-    });
-
-    // For unit tests only
-    exports._getStaticServerProvider = _createStaticServer;
-    exports._nodeDomain = _nodeDomain;
+AppInit.appReady(function () {
+    LiveDevServerManager.registerServer({ create: _createStaticServer }, 5);
 });
+
+// For unit tests only
+export const _getStaticServerProvider = _createStaticServer;

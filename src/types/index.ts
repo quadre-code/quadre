@@ -33,6 +33,9 @@ import * as DefaultProviders from "languageTools/DefaultProviders";
 import * as DefaultEventHandlers from "languageTools/DefaultEventHandlers";
 import * as LanguageTools from "languageTools/LanguageTools";
 import * as PathConverters from "languageTools/PathConverters";
+import * as BaseServer from "LiveDevelopment/Servers/BaseServer";
+import * as LiveDevServerManager from "LiveDevelopment/LiveDevServerManager";
+import * as LiveDevelopmentUtils from "LiveDevelopment/LiveDevelopmentUtils";
 import * as FileUtils from "file/FileUtils";
 import * as FileSystem from "filesystem/FileSystem";
 import * as PreferencesManager from "preferences/PreferencesManager";
@@ -242,6 +245,9 @@ declare global {
             : T extends "languageTools/DefaultEventHandlers" ? typeof DefaultEventHandlers
             : T extends "languageTools/LanguageTools" ? typeof LanguageTools
             : T extends "languageTools/PathConverters" ? typeof PathConverters
+            : T extends "LiveDevelopment/Servers/BaseServer" ? typeof BaseServer
+            : T extends "LiveDevelopment/LiveDevServerManager" ? typeof LiveDevServerManager
+            : T extends "LiveDevelopment/LiveDevelopmentUtils" ? typeof LiveDevelopmentUtils
             : T extends "file/FileUtils" ? typeof FileUtils
             : T extends "filesystem/FileSystem" ? typeof FileSystem
             : T extends "preferences/PreferencesManager" ? typeof PreferencesManager

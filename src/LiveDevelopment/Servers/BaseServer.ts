@@ -25,7 +25,7 @@
 import type { Document } from "document/Document";
 
 export interface ServerConfig {
-    baseUrl: string;
+    baseUrl?: string;
     root: string;
     pathResolver: (path: string) => string
 }
@@ -33,6 +33,7 @@ export interface ServerConfig {
 interface LiveDocument {
     doc: Document;
     _updateBrowser?: () => void;
+    getResponseData?: () => void;
 }
 
 type LiveDocumentMap = Record<string, LiveDocument>
@@ -62,7 +63,7 @@ export class BaseServer {
     _liveDocuments: LiveDocumentMap
 
     constructor(config: ServerConfig) {
-        this._baseUrl       = config.baseUrl;
+        this._baseUrl       = config.baseUrl ?? "";
         this._root          = config.root;          // ProjectManager.getProjectRoot().fullPath
         this._pathResolver  = config.pathResolver;  // ProjectManager.makeProjectRelativeIfPossible(doc.file.fullPath)
         this._liveDocuments = {};
