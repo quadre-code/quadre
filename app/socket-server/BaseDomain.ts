@@ -1,7 +1,5 @@
-import { getLogger } from "../utils";
+import * as Launcher from "./Launcher";
 import type { DomainManager } from "./domain-manager";
-
-const log = getLogger("connection-manager");
 
 /**
  * @private
@@ -28,8 +26,7 @@ function cmdEnableDebugger(): void {
  * Implementation of base.restartNode command.
  */
 function cmdRestartNode(): void {
-    // TODO:
-    log.error("cmdRestartNode not implemented yet");
+    Launcher.restart();
 }
 
 /**
