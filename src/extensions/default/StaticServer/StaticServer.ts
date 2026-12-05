@@ -22,55 +22,59 @@
  *
  */
 
-define(function (require, exports, module) {
-    "use strict";
+import type { ServerConfig } from "LiveDevelopment/Servers/BaseServer";
+import type NodeDomain = require("utils/NodeDomain");
 
-    var BaseServer           = brackets.getModule("LiveDevelopment/Servers/BaseServer").BaseServer,
-        LiveDevelopmentUtils = brackets.getModule("LiveDevelopment/LiveDevelopmentUtils"),
-        PreferencesManager   = brackets.getModule("preferences/PreferencesManager"),
-        Strings              = brackets.getModule("strings");
+interface StaticServerConfig extends ServerConfig {
+    nodeDomain: NodeDomain;
+}
+
+const BaseServer           = brackets.getModule("LiveDevelopment/Servers/BaseServer").BaseServer;
+const LiveDevelopmentUtils = brackets.getModule("LiveDevelopment/LiveDevelopmentUtils");
+const PreferencesManager   = brackets.getModule("preferences/PreferencesManager");
+const Strings              = brackets.getModule("strings");
 
 
-    /**
-     * @private
-     *
-     * Preferences manager for this extension
-     */
-    var _prefs = PreferencesManager.getExtensionPrefs("staticserver");
+/**
+ * @private
+ *
+ * Preferences manager for this extension
+ */
+const _prefs = PreferencesManager.getExtensionPrefs("staticserver");
 
-    _prefs.definePreference("port", "number", 0, {
-        description: Strings.DESCRIPTION_STATIC_SERVER_PORT
-    });
+_prefs.definePreference("port", "number", 0, {
+    description: Strings.DESCRIPTION_STATIC_SERVER_PORT
+});
 
-    /**
-     * @constructor
-     * @extends {BaseServer}
-     * Live preview server that uses a built-in HTTP server to serve static
-     * and instrumented files.
-     *
-     * @param {!{baseUrl: string, root: string, pathResolver: function(string), nodeDomain: NodeDomain}} config
-     *    Configuration parameters for this server:
-     *        baseUrl        - Optional base URL (populated by the current project)
-     *        pathResolver   - Function to covert absolute native paths to project relative paths
-     *        root           - Native path to the project root (and base URL)
-     *        nodeDomain     - An initialized NodeDomain
-     */
-    function StaticServer(config) {
+/**
+ * @constructor
+ * @extends {BaseServer}
+ * Live preview server that uses a built-in HTTP server to serve static
+ * and instrumented files.
+ *
+ * @param {!{baseUrl: string, root: string, pathResolver: function(string), nodeDomain: NodeDomain}} config
+ *    Configuration parameters for this server:
+ *        baseUrl        - Optional base URL (populated by the current project)
+ *        pathResolver   - Function to covert absolute native paths to project relative paths
+ *        root           - Native path to the project root (and base URL)
+ *        nodeDomain     - An initialized NodeDomain
+ */
+class StaticServer extends BaseServer {
+    _nodeDomain: NodeDomain;
+
+    constructor(config: StaticServerConfig) {
+        super(config);
+
         this._nodeDomain = config.nodeDomain;
         this._onRequestFilter = this._onRequestFilter.bind(this);
-
-        BaseServer.call(this, config);
     }
-
-    StaticServer.prototype = Object.create(BaseServer.prototype);
-    StaticServer.prototype.constructor = StaticServer;
 
     /**
      * Determines whether we can serve local file.
      * @param {string} localPath A local path to file being served.
      * @return {boolean} true for yes, otherwise false.
      */
-    StaticServer.prototype.canServe = function (localPath) {
+    override canServe(localPath: string): boolean {
         if (!this._nodeDomain.ready()) {
             return false;
         }
@@ -89,18 +93,18 @@ define(function (require, exports, module) {
 
         // FUTURE: do a MIME Type lookup on file extension
         return LiveDevelopmentUtils.isStaticHtmlFileExt(localPath);
-    };
+    }
 
     /**
      * @private
      * Update the list of paths that fire "request" events
      * @return {jQuery.Promise} Resolved by the StaticServer domain when the message is acknowledged.
      */
-    StaticServer.prototype._updateRequestFilterPaths = function () {
-        var paths = Object.keys(this._liveDocuments);
+    _updateRequestFilterPaths() {
+        const paths = Object.keys(this._liveDocuments);
 
         return this._nodeDomain.exec("setRequestFilterPaths", this._root, paths);
-    };
+    }
 
     /**
      * Gets the server details from the StaticServerDomain in node.
@@ -110,9 +114,9 @@ define(function (require, exports, module) {
      * @return {jQuery.Promise} A promise that resolves/rejects when
      *     the server is ready/failed.
      */
-    StaticServer.prototype.readyToServe = function () {
-        var self = this;
-        var deferred = new $.Deferred();
+    readyToServe() {
+        const self = this;
+        const deferred = $.Deferred();
 
         function sanitizePort(port) {
             port = parseInt(port, 10);
@@ -130,9 +134,10 @@ define(function (require, exports, module) {
             deferred.resolve();
         }
 
-        var port = sanitizePort(_prefs.get("port"));
+        const port = sanitizePort(_prefs.get("port"));
 
         this._nodeDomain.exec("getServer", self._root, port)
+            // @ts-expect-error
             .done(function (address) {
 
                 // If the port returned wasn't what was requested, then the preference has
@@ -152,49 +157,49 @@ define(function (require, exports, module) {
             .fail(onFailure);
 
         return deferred.promise();
-    };
+    }
 
     /**
      * See BaseServer#add. StaticServer ignores documents that do not have
      * a setInstrumentationEnabled method. Updates request filters.
      */
-    StaticServer.prototype.add = function (liveDocument) {
+    override add(liveDocument) {
         if (liveDocument.setInstrumentationEnabled) {
             // enable instrumentation
             liveDocument.setInstrumentationEnabled(true);
         }
 
-        BaseServer.prototype.add.call(this, liveDocument);
+        super.add(liveDocument)
 
         // update the paths to watch
         this._updateRequestFilterPaths();
-    };
+    }
 
     /**
      * See BaseServer#remove. Updates request filters.
      */
-    StaticServer.prototype.remove = function (liveDocument) {
-        BaseServer.prototype.remove.call(this, liveDocument);
+    override remove(liveDocument) {
+        super.remove(liveDocument)
 
         this._updateRequestFilterPaths();
-    };
+    }
 
     /**
      * See BaseServer#clear. Updates request filters.
      */
-    StaticServer.prototype.clear = function () {
-        BaseServer.prototype.clear.call(this);
+    override clear() {
+        super.clear();
 
         this._updateRequestFilterPaths();
-    };
+    }
 
     /**
      * @private
      * Send HTTP response data back to the StaticServerSomain
      */
-    StaticServer.prototype._send = function (location, response) {
+    _send(location, response) {
         this._nodeDomain.exec("writeFilteredResponse", location.root, location.pathname, response);
-    };
+    }
 
     /**
      * @private
@@ -202,10 +207,10 @@ define(function (require, exports, module) {
      * @param {jQuery.Event} event
      * @param {{hostname: string, pathname: string, port: number, root: string, id: number}} request
      */
-    StaticServer.prototype._onRequestFilter = function (event, request) {
-        var key             = request.location.pathname,
-            liveDocument    = this._liveDocuments[key],
-            response;
+    _onRequestFilter(event, request) {
+        const key             = request.location.pathname;
+        const liveDocument    = this._liveDocuments[key];
+        let response;
 
         // send instrumented response or null to fallback to static file
         if (liveDocument && liveDocument.getResponseData) {
@@ -216,21 +221,21 @@ define(function (require, exports, module) {
         response.id = request.id;
 
         this._send(request.location, response);
-    };
+    }
 
     /**
      * See BaseServer#start. Starts listenting to StaticServerDomain events.
      */
-    StaticServer.prototype.start = function () {
+    override start() {
         this._nodeDomain.on("requestFilter", this._onRequestFilter);
-    };
+    }
 
     /**
      * See BaseServer#stop. Remove event handlers from StaticServerDomain.
      */
-    StaticServer.prototype.stop = function () {
+    override stop() {
         this._nodeDomain.off("requestFilter", this._onRequestFilter);
-    };
+    }
+}
 
-    module.exports = StaticServer;
-});
+export = StaticServer;
