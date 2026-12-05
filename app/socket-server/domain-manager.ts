@@ -164,7 +164,10 @@ export const DomainManager = {
                         connection.sendCommandResponse(id, result);
                     }
                 };
-                parameters.push(callback);
+                const progressCallback = (msg: any): void => {
+                    connection.sendCommandProgress(id, msg);
+                };
+                parameters.push(callback, progressCallback);
                 command.commandFunction.apply(connection, parameters);
             } else {
                 // synchronous command
@@ -386,8 +389,7 @@ class Connection {
             try {
                 m = JSON.parse(message + "}");
             } catch (err) {
-                log.error(`Error parsing message json: ${err.name}: ${err.message}`);
-                this.sendError("Unable to parse message: " + message);
+                log.error(`Error parsing message json: ${err.name}: ${err.message}. Ignore it.`);
                 return;
             }
         }
@@ -466,6 +468,10 @@ class Connection {
         } else {
             this._send("commandResponse", { id, response });
         }
+    }
+
+    public sendCommandProgress(id: number, message: any): void {
+        this._send("commandProgress", { id, message });
     }
 
     /**

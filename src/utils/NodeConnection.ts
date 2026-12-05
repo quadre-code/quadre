@@ -176,14 +176,14 @@ class NodeConnection extends EventDispatcher.EventDispatcherBase {
      * @type {WebSocket}
      * The connection to the server
      */
-    private _ws: WebSocket | null = null;
+    public _ws: WebSocket | null = null;
 
     /**
      * @private
      * @type {?number}
      * The port the WebSocket is currently connected to
      */
-    private _port: number | null = null;
+    public _port: number | null = null;
 
     /**
      * @private

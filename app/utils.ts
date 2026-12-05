@@ -69,12 +69,16 @@ export function errToString(err: Error): string {
     return err.toString();
 }
 
-export function errToMessage(err: Error): string {
-    let message = err.message;
-    if (message && err.name) {
-        message = err.name + ": " + message;
+export function errToMessage(err: Error | string): string {
+    let message = "unknown error: " + err;
+
+    if (typeof err === "string") {
+        message = err;
+    } else if (err instanceof Error) {
+        message = err.message;
     }
-    return message ? message : err.toString();
+
+    return message;
 }
 
 export function convertWindowsPathToUnixPath(path: string): string {
