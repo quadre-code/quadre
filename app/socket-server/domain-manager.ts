@@ -35,14 +35,14 @@ export interface DomainCommandArgument {
  * @type {object}
  * Map of all the registered domains
  */
-const _domains: { [domainName: string]: DomainDescription } = {};
+let _domains: { [domainName: string]: DomainDescription } = {};
 
 /**
  * @private
  * @type {Array.<Module>}
  * Array of all modules we have loaded. Used for avoiding duplicate loading.
  */
-const _initializedDomainModules: Array<DomainModule> = [];
+let _initializedDomainModules: Array<DomainModule> = [];
 
 /**
  * @private
@@ -274,6 +274,11 @@ export const DomainManager = {
      */
     getDomainDescriptions: function getDomainDescriptions(): void {
         return JSON.parse(JSON.stringify(_domains));
+    },
+
+    reset(): void {
+        _domains = {};
+        _initializedDomainModules = [];
     },
 };
 

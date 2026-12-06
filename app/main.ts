@@ -14,7 +14,6 @@ import {
     setLoggerWindow,
     unsetLoggerWindow,
     convertWindowsPathToUnixPath,
-    errToString,
 } from "./utils";
 import * as pathLib from "path";
 import * as urlLib from "url";
@@ -22,7 +21,6 @@ import * as yargs from "yargs";
 import * as shellConfig from "./shell-config";
 import { readBracketsPreferences } from "./brackets-config";
 import { wins, menuTemplates } from "./shared";
-import * as shellState from "./shell-state";
 import * as SocketServer from "./socket-server"; // Implementation of Brackets' shell server
 import { registerIpcHandlers } from "./ipc-handlers";
 
@@ -272,17 +270,7 @@ export function openMainBracketsWindow(query: {} | string = {}): BrowserWindow {
     // Start the socket server used by Brackets is shell.type is not `process`.
     const shellType = _.get(bracketsPreferences, "shell.type");
     if (shellType !== "process") {
-        const socketServerLog = getLogger("socket-server");
-        SocketServer.start(function (err: Error, port: number) {
-            if (err) {
-                shellState.set("socketServer.state", "ERR_NODE_FAILED");
-                socketServerLog.error("failed to start: " + errToString(err));
-            } else {
-                shellState.set("socketServer.state", "NO_ERROR");
-                shellState.set("socketServer.port", port);
-                socketServerLog.info("started on port " + port);
-            }
-        });
+        SocketServer.launch();
     }
 
     // create the browser window
