@@ -42,28 +42,34 @@
  *  deleted - When the file for the underlying Document has been deleted. The
  *      2nd argument to the listener will be this LiveCSSDocument.
  */
-define(function LiveCSSDocumentModule(require, exports, module) {
-    "use strict";
 
-    var _               = require("thirdparty/lodash"),
-        CSSUtils        = require("language/CSSUtils"),
-        EventDispatcher = require("utils/EventDispatcher"),
-        LiveDocument    = require("LiveDevelopment/MultiBrowserImpl/documents/LiveDocument"),
-        PathUtils       = require("thirdparty/path-utils/path-utils");
+import * as _ from "lodash";
+import * as CSSUtils from "language/CSSUtils";
+import LiveDocument = require("LiveDevelopment/MultiBrowserImpl/documents/LiveDocument");
+import * as PathUtils from "thirdparty/path-utils/path-utils";
 
-    /**
-     * @constructor
-     * @see LiveDocument
-     * @param {LiveDevProtocol} protocol The protocol to use for communicating with the browser.
-     * @param {function(string): string} urlResolver A function that, given a path on disk, should return
-     *     the URL that Live Development serves that path at.
-     * @param {Document} doc The Brackets document that this live document is connected to.
-     * @param {?Editor} editor If specified, a particular editor that this live document is managing.
-     *     If not specified initially, the LiveDocument will connect to the editor for the given document
-     *     when it next becomes the active editor.
-     */
-    var LiveCSSDocument = function LiveCSSDocument(protocol, urlResolver, doc, editor, roots) {
-        LiveDocument.apply(this, arguments);
+import type { Document } from "document/Document";
+
+interface CSSDocument extends Document {
+    url: string;
+}
+
+/**
+ * @constructor
+ * @see LiveDocument
+ * @param {LiveDevProtocol} protocol The protocol to use for communicating with the browser.
+ * @param {function(string): string} urlResolver A function that, given a path on disk, should return
+ *     the URL that Live Development serves that path at.
+ * @param {Document} doc The Brackets document that this live document is connected to.
+ * @param {?Editor} editor If specified, a particular editor that this live document is managing.
+ *     If not specified initially, the LiveDocument will connect to the editor for the given document
+ *     when it next becomes the active editor.
+ */
+class LiveCSSDocument extends LiveDocument {
+    public parentClass = LiveDocument.prototype;
+
+    constructor(protocol, urlResolver, doc, editor, roots) {
+        super(protocol, urlResolver, doc, editor, roots);
 
         // Add a ref to the doc since we're listening for change events
         this.doc.addRef();
@@ -75,48 +81,41 @@ define(function LiveCSSDocumentModule(require, exports, module) {
         if (editor) {
             this._attachToEditor(editor);
         }
-    };
-
-    LiveCSSDocument.prototype = Object.create(LiveDocument.prototype);
-    LiveCSSDocument.prototype.constructor = LiveCSSDocument;
-    LiveCSSDocument.prototype.parentClass = LiveDocument.prototype;
-
-    EventDispatcher.makeEventDispatcher(LiveCSSDocument.prototype);
+    }
 
     /**
      * @override
      * Closes the live document, terminating its connection to the browser.
      */
-    LiveCSSDocument.prototype.close = function () {
+    close(): void {
         this.doc.off(".LiveCSSDocument");
         this.doc.releaseRef();
         this.parentClass.close.call(this);
-    };
+    }
 
     /**
      * When the user edits the file, update the stylesheet in the browser and redraw highlights.
      */
-    LiveCSSDocument.prototype._updateBrowser = function () {
-        var i,
-            docUrl = this.doc.url;
+    _updateBrowser(): void {
+        const docUrl = (this.doc as CSSDocument).url;
 
         // Determines whether an url() line contains a relative or absolute URL, and makes
         // the URL absolute to the CSS file if it is relative
-        function makeUrlsRelativeToCss(match, quotationMark, url) {
+        function makeUrlsRelativeToCss(match: string, quotationMark, url): string {
             if (PathUtils.isRelativeUrl(url)) {
-                var absUrl = PathUtils.makeUrlAbsolute(url, docUrl);
+                const absUrl = PathUtils.makeUrlAbsolute(url, docUrl);
                 return "url(" + quotationMark + absUrl + quotationMark + ")";
             }
             return match;
         }
 
-        for (i = 0; i < this.roots.length; i++) {
+        for (let i = 0; i < this.roots.length; i++) {
             if (docUrl !== this.roots[i].toString()) {
                 // if it's not directly included through <link>,
                 // reload the original doc
                 this.trigger("updateDoc", this.roots[i]);
             } else {
-                var docText = this.doc.getText();
+                let docText = this.doc.getText()!;
 
                 // Replace all occurrences of url() where the URL is relative to the CSS file with
                 // an absolute URL so it is relative to the CSS file, not the HTML file (see #11936)
@@ -125,18 +124,18 @@ define(function LiveCSSDocumentModule(require, exports, module) {
             }
         }
         this.redrawHighlights();
-    };
+    }
 
     /**
      * @override
      * Update the highlights in the browser based on the cursor position.
      */
-    LiveCSSDocument.prototype.updateHighlight = function () {
+    updateHighlight(): void {
         if (this.isHighlightEnabled() && this.editor) {
-            var editor = this.editor,
-                selectors = [];
+            const editor = this.editor;
+            const selectors: Array<string> = [];
             _.each(this.editor.getSelections(), function (sel) {
-                var selector = CSSUtils.findSelectorAtDocumentPos(editor, (sel.reversed ? sel.end : sel.start));
+                const selector = CSSUtils.findSelectorAtDocumentPos(editor, (sel.reversed ? sel.end : sel.start));
                 if (selector) {
                     selectors.push(selector);
                 }
@@ -147,16 +146,16 @@ define(function LiveCSSDocumentModule(require, exports, module) {
                 this.hideHighlight();
             }
         }
-    };
+    }
 
     /**
      * @override
      * Returns true if document edits appear live in the connected browser.
      * @return {boolean}
      */
-    LiveCSSDocument.prototype.isLiveEditingEnabled = function () {
+    isLiveEditingEnabled(): boolean {
         return true;
-    };
+    }
 
     /** Event Handlers *******************************************************/
 
@@ -167,9 +166,9 @@ define(function LiveCSSDocumentModule(require, exports, module) {
      * @param {Editor} editor
      * @param {Object} change
      */
-    LiveCSSDocument.prototype.onChange = function (event, editor, change) {
+    onChange(event, editor, change): void {
         this._updateBrowser();
-    };
+    }
 
     /**
      * @private
@@ -177,27 +176,27 @@ define(function LiveCSSDocumentModule(require, exports, module) {
      * stylesheet from the browser and shuts down the live document.
      * @param {$.Event} event
      */
-    LiveCSSDocument.prototype.onDeleted = function (event) {
+    onDeleted(event): void {
         // TODO Need to add protocol API to remove the stylesheet from the document.
         //CSSAgent.clearCSSForDocument(this.doc);
 
         // shut down, since our Document is now dead
         this.close();
         this.trigger("deleted", [this]);
-    };
+    }
 
     // Only used for unit testing.
-    LiveCSSDocument.prototype.getSourceFromBrowser = function () {
-        var deferred = new $.Deferred();
+    getSourceFromBrowser(): JQueryPromise<string> {
+        const deferred = $.Deferred<string>();
 
-        this.protocol.getStylesheetText(this.doc.url)
+        this.protocol.getStylesheetText((this.doc as CSSDocument).url)
             .then(function (res) {
                 deferred.resolve(res.text);
             }, deferred.reject);
 
         return deferred.promise();
-    };
+    }
+}
 
-    // Export the class
-    module.exports = LiveCSSDocument;
-});
+// Export the class
+export = LiveCSSDocument;
