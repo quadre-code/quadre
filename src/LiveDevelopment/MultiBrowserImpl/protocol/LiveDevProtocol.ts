@@ -306,7 +306,7 @@ export function getStylesheetText(url, clients?): JQueryPromise<any> {
  * @return {$.Promise} A promise that's resolved with the return value from the first client that responds
  *      to the method.
  */
-export function reload(ignoreCache, clients): JQueryPromise<any> {
+export function reload(ignoreCache?, clients?): JQueryPromise<any> {
     return _send(
         {
             method: "Page.reload",
@@ -325,7 +325,7 @@ export function reload(ignoreCache, clients): JQueryPromise<any> {
  * @return {$.Promise} A promise that's resolved with the return value from the first client that responds
  *      to the method.
  */
-export function navigate(url, clients): JQueryPromise<any> {
+export function navigate(url, clients?): JQueryPromise<any> {
     return _send(
         {
             method: "Page.navigate",

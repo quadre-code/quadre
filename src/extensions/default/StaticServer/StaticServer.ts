@@ -23,6 +23,7 @@
  */
 
 import type { ServerConfig } from "LiveDevelopment/Servers/BaseServer";
+import type LiveDocument = require("LiveDevelopment/MultiBrowserImpl/documents/LiveDocument");
 import type NodeDomain = require("utils/NodeDomain");
 
 interface StaticServerConfig extends ServerConfig {
@@ -163,7 +164,7 @@ class StaticServer extends BaseServer {
      * See BaseServer#add. StaticServer ignores documents that do not have
      * a setInstrumentationEnabled method. Updates request filters.
      */
-    override add(liveDocument) {
+    override add(liveDocument: LiveDocument) {
         if (liveDocument.setInstrumentationEnabled) {
             // enable instrumentation
             liveDocument.setInstrumentationEnabled(true);
@@ -178,7 +179,7 @@ class StaticServer extends BaseServer {
     /**
      * See BaseServer#remove. Updates request filters.
      */
-    override remove(liveDocument) {
+    override remove(liveDocument: LiveDocument) {
         super.remove(liveDocument)
 
         this._updateRequestFilterPaths();

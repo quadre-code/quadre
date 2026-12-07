@@ -23,6 +23,8 @@
  */
 
 import type { Document } from "document/Document";
+import type LiveDocument = require("LiveDevelopment/MultiBrowserImpl/documents/LiveDocument");
+import type LiveCSSDocument = require("LiveDevelopment/MultiBrowserImpl/documents/LiveCSSDocument");
 
 export interface ServerConfig {
     baseUrl?: string;
@@ -30,15 +32,9 @@ export interface ServerConfig {
     pathResolver: (path: string) => string
 }
 
-interface LiveDocument {
-    doc: Document;
-    _updateBrowser?: () => void;
-    getResponseData?: () => void;
-}
-
 type LiveDocumentMap = Record<string, LiveDocument>
 
-interface DocumentLiveDevelopment extends Document {
+export interface DocumentLiveDevelopment extends Document {
     extension?: string;
     url?: string
     root?: { url: string }
@@ -106,8 +102,8 @@ export class BaseServer {
 
         // TODO: Better workflow of liveDocument.doc.url assignment
         // Force sync the browser after a URL is assigned
-        if (doc.isDirty && liveDocument._updateBrowser) {
-            liveDocument._updateBrowser();
+        if (doc.isDirty && (liveDocument as LiveCSSDocument)._updateBrowser) {
+            (liveDocument as LiveCSSDocument)._updateBrowser();
         }
     }
 

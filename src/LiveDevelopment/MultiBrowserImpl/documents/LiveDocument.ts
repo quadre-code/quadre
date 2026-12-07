@@ -134,7 +134,7 @@ class LiveDocument extends EventDispatcher.EventDispatcherBase {
      * is necessary for the subclass's document type.
      * @return {{body: string}} document body
      */
-    getResponseData(enabled): { body: string } {
+    getResponseData(enabled?): { body: string } {
         return {
             body: this.doc.getText()!
         };
