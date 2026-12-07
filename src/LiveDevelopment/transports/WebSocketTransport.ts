@@ -29,39 +29,34 @@
  * the browser for the other end of the transport.
  */
 
-define(function (require, exports, module) {
-    "use strict";
+/// <amd-dependency path="module" name="module"/>
 
-    var FileUtils           = require("file/FileUtils"),
-        NodeDomain          = require("utils/NodeDomain"),
-        EditorManager       = require("editor/EditorManager"),
-        HTMLInstrumentation = require("language/HTMLInstrumentation");
+import * as FileUtils from "file/FileUtils";
+import NodeDomain = require("utils/NodeDomain");
+import * as EditorManager from "editor/EditorManager";
+import * as HTMLInstrumentation from "language/HTMLInstrumentation";
 
-    // The node extension that actually provides the WebSocket server.
+// The node extension that actually provides the WebSocket server.
 
-    var domainPath = FileUtils.getNativeBracketsDirectoryPath() + "/" + FileUtils.getNativeModuleDirectoryPath(module) + "/node/WebSocketTransportDomain";
+const domainPath = FileUtils.getNativeBracketsDirectoryPath() + "/" + FileUtils.getNativeModuleDirectoryPath(module) + "/node/WebSocketTransportDomain";
 
-    var WebSocketTransportDomain = new NodeDomain("webSocketTransport", domainPath);
+const WebSocketTransportDomain = new NodeDomain("webSocketTransport", domainPath);
 
-    // Events
+// Events
 
-    WebSocketTransportDomain.on("message", function (obj, message) {
-        console.log("WebSocketTransport - event - message" + " - " + message);
-        var editor = EditorManager.getActiveEditor(),
-            position = HTMLInstrumentation.getPositionFromTagId(editor, parseInt(message, 10));
-        if (position) {
-            editor.setCursorPos(position.line, position.ch, true);
-        }
-    });
-
-    function createWebSocketServer(port) {
-        WebSocketTransportDomain.exec("start", parseInt(port, 10));
+WebSocketTransportDomain.on("message", function (obj, message) {
+    console.log("WebSocketTransport - event - message" + " - " + message);
+    const editor = EditorManager.getActiveEditor()!;
+    const position = HTMLInstrumentation.getPositionFromTagId(editor, parseInt(message, 10) as unknown as string);
+    if (position) {
+        editor.setCursorPos(position.line, position.ch, true);
     }
-
-    function closeWebSocketServer() {
-        WebSocketTransportDomain.exec("close");
-    }
-
-    exports.createWebSocketServer = createWebSocketServer;
-    exports.closeWebSocketServer  = closeWebSocketServer;
 });
+
+export function createWebSocketServer(port): void {
+    WebSocketTransportDomain.exec("start", parseInt(port, 10));
+}
+
+export function closeWebSocketServer(): void {
+    WebSocketTransportDomain.exec("close");
+}

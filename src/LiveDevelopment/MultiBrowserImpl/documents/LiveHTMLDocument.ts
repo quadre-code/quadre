@@ -35,6 +35,8 @@ import * as _ from "lodash";
 import LiveDocument = require("LiveDevelopment/MultiBrowserImpl/documents/LiveDocument");
 import * as HTMLInstrumentation from "LiveDevelopment/MultiBrowserImpl/language/HTMLInstrumentation";
 
+import type { DispatcherEvents } from "utils/EventDispatcher"
+
 interface RelatedDocuments {
     stylesheets
     scripts
@@ -70,20 +72,22 @@ class LiveHTMLDocument extends LiveDocument {
         this._onChange = this._onChange.bind(this);
         this.doc.on("change", this._onChange);
 
+        const protocolEvent = (this.protocol as unknown as DispatcherEvents)
+
         this._onRelated = this._onRelated.bind(this);
-        this.protocol.on("DocumentRelated", this._onRelated);
+        protocolEvent.on("DocumentRelated", this._onRelated);
 
         this._onStylesheetAdded = this._onStylesheetAdded.bind(this);
-        this.protocol.on("StylesheetAdded", this._onStylesheetAdded);
+        protocolEvent.on("StylesheetAdded", this._onStylesheetAdded);
 
         this._onStylesheetRemoved = this._onStylesheetRemoved.bind(this);
-        this.protocol.on("StylesheetRemoved", this._onStylesheetRemoved);
+        protocolEvent.on("StylesheetRemoved", this._onStylesheetRemoved);
 
         this._onScriptAdded = this._onScriptAdded.bind(this);
-        this.protocol.on("ScriptAdded", this._onScriptAdded);
+        protocolEvent.on("ScriptAdded", this._onScriptAdded);
 
         this._onScriptRemoved = this._onScriptRemoved.bind(this);
-        this.protocol.on("ScriptRemoved", this._onScriptRemoved);
+        protocolEvent.on("ScriptRemoved", this._onScriptRemoved);
     }
 
     /**

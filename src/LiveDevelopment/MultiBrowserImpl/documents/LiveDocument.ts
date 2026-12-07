@@ -29,6 +29,7 @@ import * as _ from "lodash";
 
 import type { Document } from "document/Document";
 import type { Editor } from "editor/Editor";
+import type * as LiveDevProtocol from "LiveDevelopment/MultiBrowserImpl/protocol/LiveDevProtocol"
 import type { LineHandle } from "codemirror";
 
 /**
@@ -59,7 +60,7 @@ const SYNC_ERROR_CLASS = "live-preview-sync-error";
  *     when it next becomes the active editor.
  */
 class LiveDocument extends EventDispatcher.EventDispatcherBase {
-    protocol;
+    protocol: typeof LiveDevProtocol;
     urlResolver: (path: string) => string;
     doc: Document;
     editor: Editor | null;
@@ -68,7 +69,7 @@ class LiveDocument extends EventDispatcher.EventDispatcherBase {
     _errorLineHandles: Array<LineHandle>;
     errors: Array<any>;
 
-    constructor(protocol, urlResolver: (path: string) => string, doc: Document, editor: Editor, roots?) {
+    constructor(protocol: typeof LiveDevProtocol, urlResolver: (path: string) => string, doc: Document, editor: Editor, roots?) {
         super();
 
         this.protocol = protocol;
