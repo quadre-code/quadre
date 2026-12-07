@@ -29,29 +29,37 @@
  * LiveHTMLDocument relies on HTMLInstrumentation in order to map tags in the HTML source text
  * to DOM nodes in the browser, so edits can be incrementally applied.
  */
-define(function (require, exports, module) {
-    "use strict";
 
-    var EventDispatcher     = require("utils/EventDispatcher"),
-        PerfUtils           = require("utils/PerfUtils"),
-        _                   = require("thirdparty/lodash"),
-        LiveDocument        = require("LiveDevelopment/MultiBrowserImpl/documents/LiveDocument"),
-        HTMLInstrumentation = require("LiveDevelopment/MultiBrowserImpl/language/HTMLInstrumentation");
+import * as PerfUtils from "utils/PerfUtils";
+import * as _ from "lodash";
+import LiveDocument = require("LiveDevelopment/MultiBrowserImpl/documents/LiveDocument");
+import * as HTMLInstrumentation from "LiveDevelopment/MultiBrowserImpl/language/HTMLInstrumentation";
 
+interface RelatedDocuments {
+    stylesheets
+    scripts
+}
 
-    /**
-     * @constructor
-     * @see LiveDocument
-     * @param {LiveDevProtocol} protocol The protocol to use for communicating with the browser.
-     * @param {function(string): string} urlResolver A function that, given a path on disk, should return
-     *     the URL that Live Development serves that path at.
-     * @param {Document} doc The Brackets document that this live document is connected to.
-     * @param {?Editor} editor If specified, a particular editor that this live document is managing.
-     *     If not specified initially, the LiveDocument will connect to the editor for the given document
-     *     when it next becomes the active editor.
-     */
-    function LiveHTMLDocument(protocol, urlResolver, doc, editor) {
-        LiveDocument.apply(this, arguments);
+/**
+ * @constructor
+ * @see LiveDocument
+ * @param {LiveDevProtocol} protocol The protocol to use for communicating with the browser.
+ * @param {function(string): string} urlResolver A function that, given a path on disk, should return
+ *     the URL that Live Development serves that path at.
+ * @param {Document} doc The Brackets document that this live document is connected to.
+ * @param {?Editor} editor If specified, a particular editor that this live document is managing.
+ *     If not specified initially, the LiveDocument will connect to the editor for the given document
+ *     when it next becomes the active editor.
+ */
+class LiveHTMLDocument extends LiveDocument {
+    public parentClass = LiveDocument.prototype;
+
+    _instrumentationEnabled: boolean;
+    _relatedDocuments: RelatedDocuments;
+    _debug: boolean;
+
+    constructor(protocol, urlResolver, doc, editor) {
+        super(protocol, urlResolver, doc, editor);
 
         this._instrumentationEnabled = false;
         this._relatedDocuments = {
@@ -76,23 +84,16 @@ define(function (require, exports, module) {
 
         this._onScriptRemoved = this._onScriptRemoved.bind(this);
         this.protocol.on("ScriptRemoved", this._onScriptRemoved);
-
     }
-
-    LiveHTMLDocument.prototype = Object.create(LiveDocument.prototype);
-    LiveHTMLDocument.prototype.constructor = LiveHTMLDocument;
-    LiveHTMLDocument.prototype.parentClass = LiveDocument.prototype;
-
-    EventDispatcher.makeEventDispatcher(LiveHTMLDocument.prototype);
 
     /**
      * @override
      * Returns true if document edits appear live in the connected browser.
      * @return {boolean}
      */
-    LiveHTMLDocument.prototype.isLiveEditingEnabled = function () {
+    isLiveEditingEnabled(): boolean {
         return this._instrumentationEnabled;
-    };
+    }
 
     /**
      * @override
@@ -102,7 +103,7 @@ define(function (require, exports, module) {
      * always have instrumentation on anyway.
      * @param {boolean} enabled
      */
-    LiveHTMLDocument.prototype.setInstrumentationEnabled = function (enabled) {
+    setInstrumentationEnabled(enabled): void {
         if (!this.editor) {
             // TODO: error
             return;
@@ -115,14 +116,14 @@ define(function (require, exports, module) {
         }
 
         this._instrumentationEnabled = enabled;
-    };
+    }
 
     /**
      * Returns the instrumented version of the file.
      * @return {{body: string}} instrumented doc
      */
-    LiveHTMLDocument.prototype.getResponseData = function (enabled) {
-        var body;
+    override getResponseData(enabled): { body: string } {
+        let body;
         if (this._instrumentationEnabled) {
             body = HTMLInstrumentation.generateInstrumentedHTML(this.editor, this.protocol.getRemoteScript());
         }
@@ -130,29 +131,29 @@ define(function (require, exports, module) {
         return {
             body: body || this.doc.getText()
         };
-    };
+    }
 
     /**
      * @override
      * Closes the live document, terminating its connection to the browser.
      */
-    LiveHTMLDocument.prototype.close = function () {
+    close(): void {
         this.doc.off("change", this._onChange);
         this.parentClass.close.call(this);
-    };
+    }
 
     /**
      * @override
      * Update the highlights in the browser based on the cursor position.
      */
-    LiveHTMLDocument.prototype.updateHighlight = function () {
+    updateHighlight(): void {
         if (!this.editor || !this.isHighlightEnabled()) {
             return;
         }
-        var editor = this.editor,
-            ids = [];
+        const editor = this.editor;
+        const ids: Array<string> = [];
         _.each(this.editor.getSelections(), function (sel) {
-            var tagID = HTMLInstrumentation._getTagIDAtDocumentPos(
+            const tagID = HTMLInstrumentation._getTagIDAtDocumentPos(
                 editor,
                 sel.reversed ? sel.end : sel.start
             );
@@ -166,7 +167,7 @@ define(function (require, exports, module) {
         } else {
             this.highlightDomElement(ids);
         }
-    };
+    }
 
     /**
      * @private
@@ -175,9 +176,9 @@ define(function (require, exports, module) {
      * console along with each diff.
      * @param {Object} change CodeMirror editor change data
      */
-    LiveHTMLDocument.prototype._compareWithBrowser = function (change) {
+    _compareWithBrowser(change): void {
         // TODO: Not implemented.
-    };
+    }
 
     /**
      * @private
@@ -186,7 +187,7 @@ define(function (require, exports, module) {
      * @param {Document} doc
      * @param {Object} change
      */
-    LiveHTMLDocument.prototype._onChange = function (event, doc, change) {
+    _onChange(event, doc, change): void {
         // Make sure LiveHTML is turned on
         if (!this._instrumentationEnabled) {
             return;
@@ -195,15 +196,15 @@ define(function (require, exports, module) {
         // Apply DOM edits is async, so previous PerfUtils timer may still be
         // running. PerfUtils does not support running multiple timers with same
         // name, so do not start another timer in this case.
-        var perfTimerName   = "LiveHTMLDocument applyDOMEdits",
-            isNestedTimer   = PerfUtils.isActive(perfTimerName);
+        const perfTimerName   = "LiveHTMLDocument applyDOMEdits";
+        const isNestedTimer   = PerfUtils.isActive(perfTimerName);
         if (!isNestedTimer) {
             PerfUtils.markStart(perfTimerName);
         }
 
-        var self                = this,
-            result              = HTMLInstrumentation.getUnappliedEditList(this.editor, change),
-            applyEditsPromise;
+        const self                = this;
+        const result              = HTMLInstrumentation.getUnappliedEditList(this.editor, change);
+        let applyEditsPromise;
 
         if (result.edits) {
             applyEditsPromise = this.protocol.evaluate("_LD.applyDOMEdits(" + JSON.stringify(result.edits) + ")");
@@ -228,7 +229,7 @@ define(function (require, exports, module) {
                 self._compareWithBrowser(change);
             });
         }
-    };
+    }
 
 
     /**
@@ -237,10 +238,10 @@ define(function (require, exports, module) {
      * @param {$.Event} event
      * @param {Object} msg
      */
-    LiveHTMLDocument.prototype._onRelated = function (event, msg) {
+    _onRelated(event, msg): void {
         this._relatedDocuments = msg.related;
         return;
-    };
+    }
 
     /**
      * @private
@@ -248,10 +249,10 @@ define(function (require, exports, module) {
      * @param {$.Event} event
      * @param {Object} msg
      */
-    LiveHTMLDocument.prototype._onStylesheetAdded = function (event, msg) {
+    _onStylesheetAdded(event, msg): void {
         this._relatedDocuments.stylesheets[msg.href] = true;
         return;
-    };
+    }
 
     /**
      * @private
@@ -259,10 +260,10 @@ define(function (require, exports, module) {
      * @param {$.Event} event
      * @param {Object} msg
      */
-    LiveHTMLDocument.prototype._onStylesheetRemoved = function (event, msg) {
+    _onStylesheetRemoved(event, msg): void {
         delete (this._relatedDocuments.stylesheets[msg.href]);
         return;
-    };
+    }
 
     /**
      * @private
@@ -270,10 +271,10 @@ define(function (require, exports, module) {
      * @param {$.Event} event
      * @param {Object} msg
      */
-    LiveHTMLDocument.prototype._onScriptAdded = function (event, msg) {
+    _onScriptAdded(event, msg): void {
         this._relatedDocuments.scripts[msg.src] = true;
         return;
-    };
+    }
 
     /**
      * @private
@@ -281,10 +282,10 @@ define(function (require, exports, module) {
      * @param {$.Event} event
      * @param {Object} msg
      */
-    LiveHTMLDocument.prototype._onScriptRemoved = function (event, msg) {
+    _onScriptRemoved(event, msg): void {
         delete (this._relatedDocuments.scripts[msg.src]);
         return;
-    };
+    }
 
     /**
      * For the given path, check if the document is related to the live HTML document.
@@ -292,13 +293,14 @@ define(function (require, exports, module) {
      * @param {String} fullPath.
      * @return {boolean} - is related or not.
      */
-    LiveHTMLDocument.prototype.isRelated = function (fullPath) {
+    isRelated(fullPath: string): boolean {
         return (this._relatedDocuments.scripts[this.urlResolver(fullPath)] || this._relatedDocuments.stylesheets[this.urlResolver(fullPath)]);
-    };
+    }
 
-    LiveHTMLDocument.prototype.getRelated = function () {
+    getRelated(): RelatedDocuments {
         return this._relatedDocuments;
-    };
-    // Export the class
-    module.exports = LiveHTMLDocument;
-});
+    }
+}
+
+// Export the class
+export = LiveHTMLDocument;
