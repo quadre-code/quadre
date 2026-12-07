@@ -1417,7 +1417,7 @@ export function renameItemInline(entry, isMoved?) {
  *
  * @return {$.Promise} Promise that is resolved with an Array of File objects.
  */
-export function getAllFiles(filter, includeWorkingSet?, sort?): JQueryPromise<Array<File>> {
+export function getAllFiles(filter?, includeWorkingSet?, sort?): JQueryPromise<Array<File>> {
     let viewFiles;
 
     // The filter and includeWorkingSet params are both optional.
