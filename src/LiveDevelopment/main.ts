@@ -47,6 +47,7 @@ import { UrlParams } from "utils/UrlParams";
 import * as Strings from "strings";
 import * as ExtensionUtils from "utils/ExtensionUtils";
 import * as StringUtils from "utils/StringUtils";
+import * as lessText from "text!LiveDevelopment/main.less";
 
 const params = new UrlParams();
 const config = {
@@ -136,8 +137,6 @@ function _toggleLivePreviewMultiBrowser(value): void {
 
 /** Load Live Development LESS Style */
 function _loadStyles(): void {
-    const lessText = require("text!LiveDevelopment/main.less");
-
     const options: Less.Options = {
         math: "always"
     };
