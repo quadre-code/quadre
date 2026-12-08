@@ -33,10 +33,6 @@
         "react"             : "thirdparty/react",
         "react-dom"         : "thirdparty/react-dom",
 
-        "marked": "extensions/default/MarkdownPreview/node_modules/marked/lib/marked.umd",
-        "dompurify": "extensions/default/MarkdownPreview/node_modules/dompurify/dist/purify.min",
-        "uuid": "extensions/default/HealthData/node_modules/node-uuid/uuid",
-
         // The file system implementation. Change this value to use different
         // implementations (e.g. cloud-based storage).
         "fileSystemImpl"    : "filesystem/impls/appshell/AppshellFileSystem"

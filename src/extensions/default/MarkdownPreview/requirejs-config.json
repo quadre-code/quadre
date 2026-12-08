@@ -1,0 +1,6 @@
+{
+    "paths": {
+        "marked": "./node_modules/marked/lib/marked.umd",
+        "dompurify": "./node_modules/dompurify/dist/purify.min"
+    }
+}
