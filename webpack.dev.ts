@@ -5,11 +5,12 @@
  */
 
 import path from "node:path";
-import { Configuration, Compilation, Compiler, css } from "webpack";
+import webpack from "webpack";
 import TranspilePlugin from "transpile-webpack-plugin";
 import nodeExternals from "webpack-node-externals";
 import MinimizerPlugin from "minimizer-webpack-plugin";
 
+const { Compilation, css } = webpack;
 const { cssMinify } = css.syntax;
 
 const globOptions = {
@@ -28,7 +29,7 @@ class DeleteAssetPlugin {
         }
     }
 
-    apply(compiler: Compiler): void {
+    apply(compiler: webpack.Compiler): void {
         compiler.hooks.compilation.tap("DeleteAssetPlugin", (compilation) => {
             compilation.hooks.processAssets.tap(
                 {
@@ -51,14 +52,14 @@ class DeleteAssetPlugin {
     }
 }
 
-const configs: Array<Configuration> = [
+const configs: Array<webpack.Configuration> = [
     {
         name: "copy-src-dist",
         entry: {
             "empty-src": "./tasks/empty.js",
         },
         output: {
-            path: path.resolve(__dirname, "dist"),
+            path: path.resolve("dist"),
             filename: "[name].[contenthash].js",
             copy: [
                 // Source.
@@ -80,7 +81,7 @@ const configs: Array<Configuration> = [
             "empty-test": "./tasks/empty.js",
         },
         output: {
-            path: path.resolve(__dirname, "dist"),
+            path: path.resolve("dist"),
             filename: "[name].[contenthash].js",
             copy: [
                 // Test.
@@ -111,7 +112,7 @@ const configs: Array<Configuration> = [
             "./app/node-process/BaseDomain.ts",
         ],
         output: {
-            path: path.resolve(__dirname, "dist"),
+            path: path.resolve("dist"),
         },
         mode: "development",
         devtool: "source-map",
@@ -150,7 +151,7 @@ const configs: Array<Configuration> = [
     {
         entry: "./src/filesystem/impls/appshell/node/FileWatcherDomain.ts",
         output: {
-            path: path.resolve(__dirname, "dist/www/filesystem/impls/appshell/node"),
+            path: path.resolve("dist/www/filesystem/impls/appshell/node"),
         },
         mode: "development",
         devtool: "source-map",
@@ -189,7 +190,7 @@ const configs: Array<Configuration> = [
     {
         entry: "./src/LiveDevelopment/MultiBrowserImpl/transports/node/NodeSocketTransportDomain.ts",
         output: {
-            path: path.resolve(__dirname, "dist/www/LiveDevelopment/MultiBrowserImpl/transports/node"),
+            path: path.resolve("dist/www/LiveDevelopment/MultiBrowserImpl/transports/node"),
         },
         mode: "development",
         devtool: "source-map",
@@ -228,7 +229,7 @@ const configs: Array<Configuration> = [
     {
         entry: "./src/LiveDevelopment/transports/node/WebSocketTransportDomain.ts",
         output: {
-            path: path.resolve(__dirname, "dist/www/LiveDevelopment/transports/node"),
+            path: path.resolve("dist/www/LiveDevelopment/transports/node"),
         },
         mode: "development",
         devtool: "source-map",
@@ -267,7 +268,7 @@ const configs: Array<Configuration> = [
     {
         entry: "./src/extensions/default/OpenWithExternalApplication/node/OpenWithExternalApplicationDomain.ts",
         output: {
-            path: path.resolve(__dirname, "dist/www/extensions/default/OpenWithExternalApplication/node"),
+            path: path.resolve("dist/www/extensions/default/OpenWithExternalApplication/node"),
         },
         mode: "development",
         devtool: "source-map",
@@ -306,7 +307,7 @@ const configs: Array<Configuration> = [
     {
         entry: "./src/extensions/default/quadre-eslint/src/node/domain.ts",
         output: {
-            path: path.resolve(__dirname, "dist/www/extensions/default/quadre-eslint/src"),
+            path: path.resolve("dist/www/extensions/default/quadre-eslint/src"),
         },
         mode: "development",
         devtool: "source-map",
@@ -345,7 +346,7 @@ const configs: Array<Configuration> = [
     {
         entry: "./src/extensions/default/TypeScriptTooling/node/client.ts",
         output: {
-            path: path.resolve(__dirname, "dist/www/extensions/default/TypeScriptTooling/node"),
+            path: path.resolve("dist/www/extensions/default/TypeScriptTooling/node"),
         },
         target: "node",
         mode: "development",
@@ -383,7 +384,7 @@ const configs: Array<Configuration> = [
         output: {
             cssFilename: "brackets.min.css",
             filename: "brackets-deleteme.min.js",
-            path: path.resolve(__dirname, "dist/www/styles"),
+            path: path.resolve("dist/www/styles"),
         },
         mode: "production",
         devtool: "source-map",
