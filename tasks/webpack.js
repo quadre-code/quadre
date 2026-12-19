@@ -4,7 +4,7 @@ const gulp = require("gulp");
 const PluginError = require("plugin-error");
 const _ = require("lodash");
 const path = require("path");
-const spawn = require("cross-spawn");
+const { spawn } = require("cross-spawn");
 
 function browserDependencies(cb) {
     const webpackPath = path.resolve(
