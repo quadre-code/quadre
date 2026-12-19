@@ -22,8 +22,7 @@
  *
  */
 
-import open = require("open");
-import { Glob } from "glob";
+import { globIterate } from "glob";
 import * as path from "path";
 
 let _domainManager: any;
@@ -45,8 +44,12 @@ interface CheckParams {
  * @param {Object} params Object to use
  */
 function _openWithExternalApplication(params: OpenParams) {
-    const application =  "default" === params.app ? "" : params.app;
-    open(params.path, application);
+    const application = "default" === params.app ? "" : params.app;
+
+    // Cannot import at the top level an esm package from commonjs project.
+    import("open").then(({ default: open }) => {
+        open(params.path, { app: { name: application } });
+    });
 }
 
 /**
@@ -61,24 +64,27 @@ function _checkFileTypesInFolder(params: CheckParams) {
 
     const pattern = dirPath + "/**/*.+(" + extList.replace(/,/g, "|") + ")";
 
-    const globMgr = new Glob(pattern, function (err, matches) {
+    const iterator = globIterate(pattern);
 
-        const respObj = {
-            id: params.reqId,
-            present: matches.length > 0 ? true : false
-        };
-        _domainManager.emitEvent("OpenWithExternalApplication", "checkFileTypesInFolderResponse", [respObj]);
-    });
+    iterator.next()
+        .then(({ done }) => {
+            // Stop walking the filesystem immediately
+            iterator.return?.();
+            const respObj = {
+                id: params.reqId,
+                present: !done
+            };
+            _domainManager.emitEvent("OpenWithExternalApplication", "checkFileTypesInFolderResponse", [respObj]);
+        })
+        .catch((err) => {
+            console.error(err);
 
-    globMgr.on("match", function () {
-        globMgr.abort();
-        const respObj = {
-            id: params.reqId,
-            present: true
-        };
-        _domainManager.emitEvent("OpenWithExternalApplication", "checkFileTypesInFolderResponse", [respObj]);
-    });
-
+            const respObj = {
+                id: params.reqId,
+                present: false
+            };
+            _domainManager.emitEvent("OpenWithExternalApplication", "checkFileTypesInFolderResponse", [respObj]);
+        });
 }
 
 
@@ -90,7 +96,7 @@ export function init(domainManager: any) {
     _domainManager = domainManager;
 
     if (!domainManager.hasDomain("OpenWithExternalApplication")) {
-        domainManager.registerDomain("OpenWithExternalApplication", {major: 0, minor: 1});
+        domainManager.registerDomain("OpenWithExternalApplication", { major: 0, minor: 1 });
     }
 
     _domainManager.registerCommand(

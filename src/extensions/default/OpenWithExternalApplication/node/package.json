@@ -1,12 +1,10 @@
 {
   "name": "brackets-open-external_application",
   "dependencies": {
-    "glob": "7.1.1",
-    "open": "0.0.5"
+    "glob": "^15.0.9",
+    "open": "^11.0.4"
   },
   "devDependencies": {
-    "@types/glob": "^7.2.0",
-    "@types/node": "^24.19.2",
-    "@types/open": "^0.0.29"
+    "@types/node": "^24.19.5"
   }
 }
